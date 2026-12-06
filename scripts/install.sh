@@ -37,4 +37,5 @@ fi
 # Plain cp cannot create files on an MTP mount (gvfs FUSE); gio copy goes through gvfs.
 gio copy "$PRG" "$APPS/"
 sync
+cmp -s "$PRG" "$APPS/$(basename "$PRG")" || { echo "install: the copy on the watch differs from $PRG" >&2; exit 1; }
 echo "install: copied $(basename "$PRG") to $APPS"
