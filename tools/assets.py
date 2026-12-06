@@ -224,7 +224,7 @@ def generated_mc(metas, ridge_ys):
     L.append("    const LN_FIELDS = 3;  // far, middle and near ridge line, per Horizon palette and mode")
     L.append(f"    const LN_PAL = {wrap(bytes_literal(line))};")
     L.append(f"    const OR_PALETTE_NAMES = {len(P.ORBITAL)};")
-    L.append("    const OR_FIELDS = 9;  // bg, bg2, ink, soft, track, fill, knob, rule, accent")
+    L.append("    const OR_FIELDS = 10;  // bg, bg2, ink, soft, track, fill, knob, rule, accent, minute")
     L.append(f"    const OR_PAL = {wrap(bytes_literal(orb))};")
     L.append(f"    const TR_PALETTE_NAMES = {len(P.TERRAIN)};")
     L.append("    const TR_FIELDS = 4;  // paper, ink, soft, accent")

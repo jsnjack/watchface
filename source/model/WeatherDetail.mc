@@ -30,13 +30,15 @@ module WeatherDetail {
 
     //! The detail to draw for setting and data, or NONE. "When notable" uses only fresh
     //! readings and picks the value furthest above its threshold, relative to the threshold;
-    //! ties go to UV, then wind. A pinned detail is also shown from a stale reading.
-    function pick(setting as Number, data as FaceData) as Number {
+    //! ties go to UV, then wind. A pinned detail is also shown from a stale reading. A face
+    //! that shows the feels-like temperature in a slot of its own passes withFeels false,
+    //! so the detail never repeats it.
+    function pick(setting as Number, data as FaceData, withFeels as Boolean) as Number {
         if (data.weatherState == WEATHER_MISSING) {
             return NONE;
         }
         if (setting == SHOW_FEELS) {
-            return data.feelsLike != null ? FEELS : NONE;
+            return withFeels && data.feelsLike != null ? FEELS : NONE;
         }
         if (setting == SHOW_UV) {
             return data.uvIndex != null ? UV : NONE;
@@ -62,7 +64,7 @@ module WeatherDetail {
         }
         var feels = data.feelsLike;
         var temperature = data.temperature;
-        if (feels != null && temperature != null) {
+        if (withFeels && feels != null && temperature != null) {
             var gap = feels > temperature ? feels - temperature : temperature - feels;
             if (gap * 100 / FEELS_NOTABLE_GAP > bestScore) {
                 best = FEELS;

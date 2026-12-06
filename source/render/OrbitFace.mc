@@ -20,9 +20,11 @@ class OrbitFace extends OrbitalFace {
         _minutesCap = Gen.OrTimeR_CAP;
     }
 
-    protected function drawTime(dc as Dc, data as FaceData) as Number {
+    //! Both lines in ink: Orbit contrasts the hours and minutes by weight, not colour.
+    protected function drawTime(dc as Dc, data as FaceData, ink as Number, minute as Number) as Number {
         var right = Gen.OR_TIME_RIGHT;
         var top = Gen.OR_TIME_TOP;
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, right, top, _hours, _hoursTop, data.hours(), Graphics.TEXT_JUSTIFY_RIGHT);
         var minutesY = top + _hoursCap + Gen.OR_TIME_GAP;
         Draw.text(dc, right, minutesY, _minutes, _minutesTop, data.minutes(), Graphics.TEXT_JUSTIFY_RIGHT);

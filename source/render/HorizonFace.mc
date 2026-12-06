@@ -96,7 +96,7 @@ class HorizonFace extends FaceRenderer {
         var center = Draw.CENTER;
 
         // The weather detail sits above the date: the sun and moon flank the weather row.
-        var detail = WeatherDetail.pick(_settings.detail, data);
+        var detail = WeatherDetail.pick(_settings.detail, data, true);
         if (detail != WeatherDetail.NONE) {
             Draw.detail(dc, center, Gen.HZ_DETAIL_Y, _small, Gen.HzSmall_TOP, Gen.HzSmall_CAP, detail, data, ink,
                         soft, Graphics.TEXT_JUSTIFY_CENTER, false);

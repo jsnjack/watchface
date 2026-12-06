@@ -59,7 +59,7 @@ class TerrainFace extends FaceRenderer {
                   Graphics.TEXT_JUSTIFY_RIGHT);
 
         // The weather detail is a third line in the date column; the rule spans the column.
-        var detail = WeatherDetail.pick(_settings.detail, data);
+        var detail = WeatherDetail.pick(_settings.detail, data, true);
         var columnBottom = detail != WeatherDetail.NONE ? Gen.TR_DETAIL_Y + Gen.TrLabel_CAP : Gen.TR_DATE_Y + 32;
         dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(Gen.TR_RULE_X, Gen.TR_DATE_Y - 2, 1, columnBottom - Gen.TR_DATE_Y + 2);

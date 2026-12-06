@@ -18,10 +18,12 @@ the feels-like temperature, the UV index or the wind when it is worth knowing.
   The battery level sits on the nearest ridge.
 - **Line**: the same landscape drawn as thin ridge lines, with the sun as two rings.
   The front ridge is the battery gauge, filled up to the charge level.
-- **Orbital**: hours above minutes on the left, date and weather on the right, and a
-  battery ring around the edge of the screen.
-- **Orbit**: the same layout with lighter minutes, the weekday above the date, and 60
-  ticks around the edge with a planet at the charge level.
+- **Orbital**: heavy hours above minutes in the palette's colour on the left, date and
+  weather on the right, and a battery ring around the edge of the screen. Above the time
+  is the feels-like temperature, or the battery percentage once the battery is low.
+- **Orbit**: the same layout with hours and minutes in one colour but lighter minutes,
+  the weekday above the date, and 60 ticks around the edge with a planet at the charge
+  level.
 - **Terrain**: a topographic map whose contour lines stop short of the text, with the
   battery at the top and the weather at the bottom.
 - **Relief**: the same map coloured in height bands, from pale lowlands around the
@@ -63,12 +65,16 @@ settings are on the watch: in the **Watch Face** list, select Atlas and choose
 Each face remembers its own palette and battery indicator.
 
 The weather detail is one short line: above the date on Horizon and Line, inside the
-ring opposite the battery percentage on Orbital and Orbit, and under the date on
-Terrain and Relief. "When
-notable" fills it only when the UV index is 6 or more, the wind is 30 km/h or more,
-or the feels-like temperature is at least 3° away from the measured one, and then
-with whichever stands out most. The wind arrow points where the wind blows to.
+ring below the time on Orbital and Orbit, and under the date on Terrain and Relief.
+"When notable" fills it only when the UV index is 6 or more, the wind is 30 km/h or
+more, or the feels-like temperature is at least 3° away from the measured one, and
+then with whichever stands out most. The wind arrow points where the wind blows to.
 Choosing Feels like, UV index or Wind shows that value all the time.
+
+Orbital and Orbit always show the feels-like temperature above the time, so their
+detail line shows only the UV index or the wind. Their battery percentage appears only
+at 15% or less, in place of the feels-like temperature; otherwise the ring alone shows
+the charge.
 
 ## Weather
 

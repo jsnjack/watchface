@@ -64,7 +64,8 @@ before sunset to 45 min after) and night. Appearance "Auto" means dark at night.
 
 Each face has one slot for a weather detail: the feels-like temperature, the UV index,
 or the wind speed with an arrow pointing where the wind blows to.
-`WeatherDetail.pick(setting, data)` decides what goes in it:
+`WeatherDetail.pick(setting, data, withFeels)` decides what goes in it (`withFeels` is
+false on Orbital and Orbit, which show the feels-like temperature in a slot of their own):
 
 | Setting | Slot shows |
 |---------|------------|
@@ -93,9 +94,12 @@ by the top of its digits (`Draw.text` subtracts the font's `*_TOP`).
 - **Orbital** (`OrbitalFace`). The background is a flat colour, with a checkerboard
   for the palettes that use one; its key is only the dark mode. The battery indicator
   follows the bezel as an arc with a knob, 60 ticks, or 15 cells over 270°. The time is
-  stacked and right-aligned, with a divider and a column for the date and weather. The
-  weather detail sits opposite the battery percentage: at the bottom inside the ring,
-  or at the top with the cells, whose percentage is at the bottom.
+  stacked and right-aligned, hours in ink and minutes in the palette's minute colour
+  (`OR_MINUTE`), with a divider and a column for the date and weather. Two slots sit
+  inside the ring: at the top (at the bottom with the cells, which leave the top open)
+  `slotContent` puts the feels-like temperature, or the battery percentage in the
+  low-battery colour at 15% or less; the opposite slot holds the weather detail, picked
+  with `withFeels` false so that it never repeats the feels-like temperature.
 - **Terrain** (`TerrainFace`). The background is one of six pre-rendered contour maps
   (`Rez.Drawables.Terrain<Palette><Light|Dark>`); its key is only the dark mode. The
   contours were cleared around the text zones when `tools/assets.py` rendered them.
@@ -115,7 +119,7 @@ fonts, weather and detail, and override only the protected hooks they change:
   drawn in the foreground: in the accent colour up to the charge level and in the near
   line colour after it, with a marker at the cut and the percentage below it.
 - **Orbit** (`OrbitFace` extends `OrbitalFace`). Hours in the time weight over
-  regular-weight minutes, no divider, and a date column of the weekday in capitals over
+  regular-weight minutes, both in ink, no divider, and a date column of the weekday in capitals over
   "day month". The default battery style is the 60 ticks.
 - **Relief** (`ReliefFace` extends `TerrainFace`). Only the background differs: one of
   six pre-rendered height-band maps (`Rez.Drawables.Relief<Palette><Light|Dark>`). The

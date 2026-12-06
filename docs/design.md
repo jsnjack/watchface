@@ -51,7 +51,7 @@ lines are the spline points from `tools/design/horizon.py`, exported to `Gen.RID
 |------|----------|-------|
 | Horizon | Fuji, Coast, Ink | each has light and dark colours for dawn, day, dusk and night; text colours are shared |
 | Line | Horizon's | the sky from Horizon; three line colours (far, mid, near) per palette and mode, so lines stay visible on a dark sky |
-| Orbital, Orbit | Lavender, Peach, Ocean, Graphite | muted ring colours on white; Peach lays an apricot checkerboard over it; Orbit defaults to Graphite |
+| Orbital, Orbit | Lavender, Peach, Ocean, Graphite | muted ring colours on white; Peach lays an apricot checkerboard over it; each has a minute colour for Orbital's two-tone time (violet, deep red, blue, orange); Orbit defaults to Graphite |
 | Terrain | Sage, Forest, Sand | cream or sage paper, dark green ink; three contour tones and index lines |
 | Relief | Terrain's | seven height bands from paper to the darkest ink, flat or checkerboard, and one contour colour |
 
@@ -62,14 +62,14 @@ The low-battery colour (15% and below) is red in light mode and orange in dark m
 | Face | Family | Time (digit height) | Text (cap height) |
 |------|--------|---------------------|-------------------|
 | Horizon, Line | Manrope | weight 800, or 560 with "Regular"; 54 px | weight 760 at 14 px; weight 800 at 11 px for small labels |
-| Orbital, Orbit | Sora | weight 640, or 400 with "Regular"; 64 px; Orbit's minutes always 400 | weight 730 at 16 px; weight 600 at 13 px |
+| Orbital, Orbit | Sora | weight 800, or 400 with "Regular"; 64 px; Orbit's minutes always 400 | weight 730 at 16 px; weight 600 at 13 px |
 | Terrain, Relief | Space Grotesk | weight 700, or 480 with "Regular"; 66 px | weight 760 at 16 px; weight 720 at 10 px for labels |
 
 The weather detail (feels like, UV index or wind) uses each face's small text style,
 with the label or unit in the soft colour and the value in ink. It goes where the face
 has room without moving anything: above the date on Horizon, whose sun and moon flank
-the weather row; inside Orbital's ring opposite the battery percentage; and under the
-date on Terrain, in the weekday's capitals.
+the weather row; inside Orbital's ring below the time, opposite the feels-like slot;
+and under the date on Terrain, in the weekday's capitals.
 
 `tools/fontgen.py` turns the variable TTFs in `tools/fonts/src` into BMFont bitmap fonts:
 

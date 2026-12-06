@@ -59,6 +59,26 @@ function orbitalBatteryGeometry(logger as Logger) as Boolean {
 }
 
 (:test)
+function orbitalSlotShowsFeelsOrLowBattery(logger as Logger) as Boolean {
+    var data = new FaceData();
+    data.battery = 84;
+    data.weatherState = WEATHER_FRESH;
+    data.feelsLike = 16;
+    var feels = OrbitalFace.slotContent(data) == OrbitalFace.SLOT_FEELS;
+    data.weatherState = WEATHER_STALE;
+    var stale = OrbitalFace.slotContent(data) == OrbitalFace.SLOT_FEELS;
+    data.battery = 15;
+    var low = OrbitalFace.slotContent(data) == OrbitalFace.SLOT_BATTERY;
+    data.battery = 84;
+    data.weatherState = WEATHER_MISSING;
+    var missing = OrbitalFace.slotContent(data) == OrbitalFace.SLOT_NONE;
+    data.weatherState = WEATHER_FRESH;
+    data.feelsLike = null;
+    var unknown = OrbitalFace.slotContent(data) == OrbitalFace.SLOT_NONE;
+    return feels && stale && low && missing && unknown;
+}
+
+(:test)
 function temperatureTextUsesMinusAndDegree(logger as Logger) as Boolean {
     return Draw.temperature(18).equals("18°C") && Draw.temperature(-3).equals("−3°C")
         && Draw.temperature(0).equals("0°C") && Draw.temperature(null).equals("--°");

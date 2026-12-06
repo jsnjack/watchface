@@ -13,7 +13,7 @@ module Palette {
     // Line fields
     enum { LN_FAR, LN_MID, LN_NEAR }
     // Orbital fields
-    enum { OR_BG, OR_BG2, OR_INK, OR_SOFT, OR_TRACK, OR_FILL, OR_KNOB, OR_RULE, OR_ACCENT }
+    enum { OR_BG, OR_BG2, OR_INK, OR_SOFT, OR_TRACK, OR_FILL, OR_KNOB, OR_RULE, OR_ACCENT, OR_MINUTE }
     // Terrain fields
     enum { TR_PAPER, TR_INK, TR_SOFT, TR_ACCENT }
 
@@ -41,7 +41,7 @@ module Palette {
         return rgb(Gen.LN_PAL[(palette * 2 + (dark ? 1 : 0)) * Gen.LN_FIELDS + field]);
     }
 
-    //! Orbital colour for a palette and mode; field is one of OR_BG..OR_ACCENT.
+    //! Orbital colour for a palette and mode; field is one of OR_BG..OR_MINUTE.
     function orbital(palette as Number, dark as Boolean, field as Number) as Number {
         return rgb(Gen.OR_PAL[(palette * 2 + (dark ? 1 : 0)) * Gen.OR_FIELDS + field]);
     }

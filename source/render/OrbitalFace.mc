@@ -3,10 +3,13 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.WatchUi;
 
-//! Orbital: stacked hours and minutes, date and weather in a column, and a battery
-//! indicator that follows the bezel (arc, ticks or cells).
+//! Orbital: stacked hours and minutes in two colours, date and weather in a column, and a
+//! battery indicator that follows the bezel (arc, ticks or cells). The slot opposite the
+//! weather detail shows the feels-like temperature, or the battery percentage when it is low.
 class OrbitalFace extends FaceRenderer {
     enum { BATTERY_ARC, BATTERY_TICKS, BATTERY_CELLS }
+    //! What the slot opposite the weather detail shows.
+    enum { SLOT_NONE, SLOT_FEELS, SLOT_BATTERY }
 
     static const TICKS = 60;
     static const CELLS = 15;
@@ -64,17 +67,24 @@ class OrbitalFace extends FaceRenderer {
             drawArc(dc, data.battery, fill, color(dark, Palette.OR_TRACK), color(dark, Palette.OR_BG),
                     color(dark, Palette.OR_KNOB));
         }
-        var pctY = style == BATTERY_CELLS ? Gen.OR_CELLS_BATTERY_Y : Gen.OR_BATTERY_Y;
-        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
-        Draw.text(dc, Draw.CENTER, pctY, _textBold, Gen.OrTextB_TOP, Draw.percent(data.battery),
-                  Graphics.TEXT_JUSTIFY_CENTER);
-
-        var bottom = drawTime(dc, data);
         var soft = color(dark, Palette.OR_SOFT);
+        var slotY = style == BATTERY_CELLS ? Gen.OR_CELLS_BATTERY_Y : Gen.OR_BATTERY_Y;
+        var slot = slotContent(data);
+        if (slot == SLOT_BATTERY) {
+            dc.setColor(fill, Graphics.COLOR_TRANSPARENT);
+            Draw.text(dc, Draw.CENTER, slotY, _textBold, Gen.OrTextB_TOP, Draw.percent(data.battery),
+                      Graphics.TEXT_JUSTIFY_CENTER);
+        } else if (slot == SLOT_FEELS) {
+            Draw.detail(dc, Draw.CENTER, slotY, _textBold, Gen.OrTextB_TOP, Gen.OrTextB_CAP, WeatherDetail.FEELS,
+                        data, ink, soft, Graphics.TEXT_JUSTIFY_CENTER, false);
+        }
+
+        var bottom = drawTime(dc, data, ink, color(dark, Palette.OR_MINUTE));
         drawColumn(dc, data, bottom, dark, ink, soft);
 
-        // The weather detail sits opposite the battery percentage.
-        var detail = WeatherDetail.pick(_settings.detail, data);
+        // The weather detail sits opposite that slot. Feels-like has a slot of its own, so the
+        // detail shows only UV or wind.
+        var detail = WeatherDetail.pick(_settings.detail, data, false);
         if (detail != WeatherDetail.NONE) {
             var detailY = style == BATTERY_CELLS ? Gen.OR_CELLS_DETAIL_Y : Gen.OR_DETAIL_Y;
             Draw.detail(dc, Draw.CENTER, detailY, _text, Gen.OrText_TOP, Gen.OrText_CAP, detail, data, ink, soft,
@@ -82,13 +92,24 @@ class OrbitalFace extends FaceRenderer {
         }
     }
 
-    //! Draws the stacked time, right-aligned so the column edge stays put, in the current
-    //! colour. Returns the bottom of the minutes.
-    protected function drawTime(dc as Dc, data as FaceData) as Number {
+    //! The battery percentage when the battery is low, otherwise the feels-like temperature
+    //! when the weather reading has one.
+    static function slotContent(data as FaceData) as Number {
+        if (Draw.isLow(data.battery)) {
+            return SLOT_BATTERY;
+        }
+        return data.weatherState != WEATHER_MISSING && data.feelsLike != null ? SLOT_FEELS : SLOT_NONE;
+    }
+
+    //! Draws the stacked time, right-aligned so the column edge stays put: hours in ink, minutes
+    //! in the palette's minute colour. Returns the bottom of the minutes.
+    protected function drawTime(dc as Dc, data as FaceData, ink as Number, minute as Number) as Number {
         var right = Gen.OR_TIME_RIGHT;
         var top = Gen.OR_TIME_TOP;
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, right, top, _hours, _hoursTop, data.hours(), Graphics.TEXT_JUSTIFY_RIGHT);
         var minutesY = top + _hoursCap + Gen.OR_TIME_GAP;
+        dc.setColor(minute, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, right, minutesY, _hours, _hoursTop, data.minutes(), Graphics.TEXT_JUSTIFY_RIGHT);
         return minutesY + _hoursCap;
     }

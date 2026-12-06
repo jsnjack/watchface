@@ -227,7 +227,7 @@ FONTS = [
     _f("HzText", MR, 14, 760, TEXT, tabular=False),
     _f("HzSmall", MR, 11, 800, TEXT, tabular=False, tracking=1),
     # Orbital: Sora, geometric with a slightly futuristic edge
-    _f("OrTimeB", SR, 64, 640, tracking=-2),
+    _f("OrTimeB", SR, 64, 800, tracking=-2),
     _f("OrTimeR", SR, 64, 400, tracking=-2),
     _f("OrTextB", SR, 16, 730, TEXT, tabular=False),
     _f("OrText", SR, 13, 600, TEXT, tabular=False),
