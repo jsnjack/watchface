@@ -1,0 +1,13 @@
+# Lint and format settings for the Python tools under tools/.
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "RUF", "PERF", "ISC"]
+# RUF001: the multiplication sign is intended in gallery text ("2×").
+# E402: the tools are scripts that put tools/ and tools/design/ on sys.path before importing.
+ignore = ["RUF001", "E402"]
+
+[lint.per-file-ignores]
+# HTML template lines in f-strings.
+"tools/design/gallery.py" = ["E501"]

@@ -1,0 +1,123 @@
+<settings>
+    <setting propertyKey="@Properties.face" title="@Strings.SettingFace">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.FaceHorizon</listEntry>
+            <listEntry value="3">@Strings.FaceLine</listEntry>
+            <listEntry value="1">@Strings.FaceOrbital</listEntry>
+            <listEntry value="4">@Strings.FaceOrbit</listEntry>
+            <listEntry value="2">@Strings.FaceTerrain</listEntry>
+            <listEntry value="5">@Strings.FaceRelief</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.appearance" title="@Strings.SettingAppearance">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.AppearanceLight</listEntry>
+            <listEntry value="1">@Strings.AppearanceDark</listEntry>
+            <listEntry value="2">@Strings.AppearanceAuto</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.timeWeight" title="@Strings.SettingWeight">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.WeightBold</listEntry>
+            <listEntry value="1">@Strings.WeightRegular</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.dynamic" title="@Strings.SettingDynamic" prompt="@Strings.SettingDynamicHelp">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.weatherDetail" title="@Strings.SettingDetail" prompt="@Strings.SettingDetailHelp">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DetailNotable</listEntry>
+            <listEntry value="1">@Strings.DetailFeels</listEntry>
+            <listEntry value="2">@Strings.DetailUv</listEntry>
+            <listEntry value="3">@Strings.DetailWind</listEntry>
+            <listEntry value="4">@Strings.Off</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.horizonPalette" title="@Strings.SettingHorizonPalette">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PaletteFuji</listEntry>
+            <listEntry value="1">@Strings.PaletteCoast</listEntry>
+            <listEntry value="2">@Strings.PaletteInk</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.horizonBattery" title="@Strings.SettingHorizonBattery">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BatteryRidge</listEntry>
+            <listEntry value="1">@Strings.BatteryTrail</listEntry>
+            <listEntry value="2">@Strings.BatteryPercent</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.orbitalPalette" title="@Strings.SettingOrbitalPalette">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PaletteLavender</listEntry>
+            <listEntry value="1">@Strings.PalettePeach</listEntry>
+            <listEntry value="2">@Strings.PaletteOcean</listEntry>
+            <listEntry value="3">@Strings.PaletteGraphite</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.orbitalBattery" title="@Strings.SettingOrbitalBattery">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BatteryArc</listEntry>
+            <listEntry value="1">@Strings.BatteryTicks</listEntry>
+            <listEntry value="2">@Strings.BatteryCells</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.terrainPalette" title="@Strings.SettingTerrainPalette">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PaletteSage</listEntry>
+            <listEntry value="1">@Strings.PaletteForest</listEntry>
+            <listEntry value="2">@Strings.PaletteSand</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.terrainBattery" title="@Strings.SettingTerrainBattery">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BatteryGauge</listEntry>
+            <listEntry value="1">@Strings.BatterySpot</listEntry>
+            <listEntry value="2">@Strings.BatteryScale</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.linePalette" title="@Strings.SettingLinePalette">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PaletteFuji</listEntry>
+            <listEntry value="1">@Strings.PaletteCoast</listEntry>
+            <listEntry value="2">@Strings.PaletteInk</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.lineBattery" title="@Strings.SettingLineBattery">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BatteryRidge</listEntry>
+            <listEntry value="1">@Strings.BatteryTrail</listEntry>
+            <listEntry value="2">@Strings.BatteryPercent</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.orbitPalette" title="@Strings.SettingOrbitPalette">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PaletteLavender</listEntry>
+            <listEntry value="1">@Strings.PalettePeach</listEntry>
+            <listEntry value="2">@Strings.PaletteOcean</listEntry>
+            <listEntry value="3">@Strings.PaletteGraphite</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.orbitBattery" title="@Strings.SettingOrbitBattery">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BatteryArc</listEntry>
+            <listEntry value="1">@Strings.BatteryTicks</listEntry>
+            <listEntry value="2">@Strings.BatteryCells</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.reliefPalette" title="@Strings.SettingReliefPalette">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PaletteSage</listEntry>
+            <listEntry value="1">@Strings.PaletteForest</listEntry>
+            <listEntry value="2">@Strings.PaletteSand</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.reliefBattery" title="@Strings.SettingReliefBattery">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BatteryGauge</listEntry>
+            <listEntry value="1">@Strings.BatterySpot</listEntry>
+            <listEntry value="2">@Strings.BatteryScale</listEntry>
+        </settingConfig>
+    </setting>
+</settings>

@@ -1,0 +1,6 @@
+bin/
+__pycache__/
+design/_fonts/
+# The signing key is private: keep it out of version control.
+developer_key
+developer_key.pem

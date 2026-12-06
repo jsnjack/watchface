@@ -1,0 +1,130 @@
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Math;
+import Toybox.WatchUi;
+
+//! Terrain: a topographic map whose contour lines break around the information,
+//! as maps break them around labels. The contours are pre-rendered by tools/assets.py.
+class TerrainFace extends FaceRenderer {
+    enum { BATTERY_GAUGE, BATTERY_SPOT, BATTERY_SCALE }
+
+    //! Scale bar: five 20% segments.
+    static const SCALE_SEGMENTS = 5;
+    private const SCALE_SEGMENT_W = 16;
+    private const SCALE_H = 6;
+
+    private var _time as FontType;
+    private var _timeTop as Number;
+    private var _timeCap as Number;
+    private var _textBold as FontType;
+    private var _label as FontType;
+
+    function initialize(settings as Settings) {
+        FaceRenderer.initialize(settings);
+        if (settings.boldTime) {
+            _time = WatchUi.loadResource(Rez.Fonts.TrTimeB) as FontType;
+            _timeTop = Gen.TrTimeB_TOP;
+            _timeCap = Gen.TrTimeB_CAP;
+        } else {
+            _time = WatchUi.loadResource(Rez.Fonts.TrTimeR) as FontType;
+            _timeTop = Gen.TrTimeR_TOP;
+            _timeCap = Gen.TrTimeR_CAP;
+        }
+        _textBold = WatchUi.loadResource(Rez.Fonts.TrTextB) as FontType;
+        _label = WatchUi.loadResource(Rez.Fonts.TrLabel) as FontType;
+    }
+
+    function drawBackground(dc as Dc, data as FaceData) as Void {
+        var ids = [
+            Rez.Drawables.TerrainSageLight, Rez.Drawables.TerrainSageDark,
+            Rez.Drawables.TerrainForestLight, Rez.Drawables.TerrainForestDark,
+            Rez.Drawables.TerrainSandLight, Rez.Drawables.TerrainSandDark
+        ];
+        var map = WatchUi.loadResource(ids[_settings.palette * 2 + (isDark(data) ? 1 : 0)]) as BitmapResource;
+        dc.drawBitmap(0, 0, map);
+    }
+
+    function drawForeground(dc as Dc, data as FaceData) as Void {
+        var dark = isDark(data);
+        var ink = color(dark, Palette.TR_INK);
+        var soft = color(dark, Palette.TR_SOFT);
+        var paper = color(dark, Palette.TR_PAPER);
+
+        drawBattery(dc, data.battery, dark, ink, paper);
+
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        var right = Gen.TR_TIME_RIGHT;
+        Draw.text(dc, right, Gen.TR_TIME_TOP, _time, _timeTop, data.hours(), Graphics.TEXT_JUSTIFY_RIGHT);
+        Draw.text(dc, right, Gen.TR_TIME_TOP + _timeCap + Gen.TR_TIME_GAP, _time, _timeTop, data.minutes(),
+                  Graphics.TEXT_JUSTIFY_RIGHT);
+
+        // The weather detail is a third line in the date column; the rule spans the column.
+        var detail = WeatherDetail.pick(_settings.detail, data);
+        var columnBottom = detail != WeatherDetail.NONE ? Gen.TR_DETAIL_Y + Gen.TrLabel_CAP : Gen.TR_DATE_Y + 32;
+        dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(Gen.TR_RULE_X, Gen.TR_DATE_Y - 2, 1, columnBottom - Gen.TR_DATE_Y + 2);
+        Draw.text(dc, Gen.TR_DATE_X, Gen.TR_DATE_Y, _label, Gen.TrLabel_TOP, data.weekday.toUpper(),
+                  Graphics.TEXT_JUSTIFY_LEFT);
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        Draw.text(dc, Gen.TR_DATE_X, Gen.TR_DATE_Y + 16, _textBold, Gen.TrTextB_TOP,
+                  data.day.toString() + " " + data.month, Graphics.TEXT_JUSTIFY_LEFT);
+        if (detail != WeatherDetail.NONE) {
+            Draw.detail(dc, Gen.TR_DATE_X, Gen.TR_DETAIL_Y, _label, Gen.TrLabel_TOP, Gen.TrLabel_CAP, detail, data,
+                        ink, soft, Graphics.TEXT_JUSTIFY_LEFT, true);
+        }
+
+        Draw.weatherGroup(dc, Draw.CENTER, Gen.TR_WEATHER_Y, _textBold, Gen.TrTextB_TOP, Gen.TrTextB_CAP, data, ink,
+                          soft, color(dark, Palette.TR_ACCENT), paper);
+    }
+
+    private function drawBattery(dc as Dc, pct as Number, dark as Boolean, ink as Number, paper as Number) as Void {
+        var low = Draw.isLow(pct);
+        var lowColor = Palette.lowBattery(dark);
+        var str = Draw.percent(pct);
+        var y = Gen.TR_BATTERY_Y;
+        var style = _settings.batteryStyle;
+        if (style == BATTERY_SCALE) {
+            drawScaleBar(dc, pct, low ? lowColor : ink, ink, paper);
+            return;
+        }
+        var width = dc.getTextWidthInPixels(str, _textBold) + (style == BATTERY_SPOT ? 16 : 24);
+        var x = Draw.CENTER - width / 2;
+        if (style == BATTERY_SPOT) {
+            // A map spot height: summit triangle and value.
+            dc.setAntiAlias(true);
+            dc.setColor(low ? lowColor : ink, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon([[x + 5, y + 1], [x + 11, y + 12], [x - 1, y + 12]]);
+            dc.setAntiAlias(false);
+            x += 16;
+        } else {
+            Draw.batteryGlyph(dc, x, y + 3, pct, ink, low ? lowColor : ink, paper);
+            x += 24;
+        }
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        Draw.text(dc, x, y, _textBold, Gen.TrTextB_TOP, str, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    //! A map scale bar of five 20% segments, filled up to the charge, with "0" and the value at its ends.
+    private function drawScaleBar(dc as Dc, pct as Number, fill as Number, ink as Number, paper as Number) as Void {
+        var w = SCALE_SEGMENT_W * SCALE_SEGMENTS;
+        var x0 = Draw.CENTER - w / 2;
+        var y = Gen.TR_BATTERY_Y + 2;
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x0, y, w, SCALE_H);
+        dc.setColor(paper, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x0 + 1, y + 1, w - 2, SCALE_H - 2);
+        dc.setColor(fill, Graphics.COLOR_TRANSPARENT);
+        var filled = Math.round((w - 2) * pct / 100.0).toNumber();
+        dc.fillRectangle(x0 + 1, y + 1, filled, SCALE_H - 2);
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        for (var i = 1; i < SCALE_SEGMENTS; i++) {
+            dc.fillRectangle(x0 + i * SCALE_SEGMENT_W, y, 1, SCALE_H);
+        }
+        Draw.text(dc, x0 - 4, y - 2, _label, Gen.TrLabel_TOP, "0", Graphics.TEXT_JUSTIFY_RIGHT);
+        Draw.text(dc, x0 + w + 5, y - 2, _label, Gen.TrLabel_TOP, Draw.percent(pct), Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    private function color(dark as Boolean, field as Number) as Number {
+        return Palette.terrain(_settings.palette, dark, field);
+    }
+}

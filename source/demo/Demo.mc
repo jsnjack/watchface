@@ -1,0 +1,110 @@
+import Toybox.Lang;
+
+//! Fixed scenarios for simulator screenshots (demo.jungle only). The face shows scenario
+//! (secondOfHour / SECONDS_PER_SCENARIO) % count(), so a capture at a known time shows a known
+//! scenario; tools/sim/pick.py uses the same formula.
+(:demo)
+module Demo {
+    const SECONDS_PER_SCENARIO = 3;
+
+    // face, appearance, palette, battery style, bold, hour, minute, weekday, day, month,
+    // temperature (null = none), weather kind, weather state, battery, phase,
+    // weather detail setting, feels like, UV index, wind km/h, wind bearing
+    const SCENARIOS = [
+        [FACE_HORIZON, APPEARANCE_LIGHT, 0, 0, true, 10, 24, "Tue", 27, "Apr", 18, WeatherKind.PARTLY, WEATHER_FRESH, 84, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, 17, 3, 12, 240],
+        [FACE_HORIZON, APPEARANCE_LIGHT, 0, 0, true, 6, 41, "Sat", 14, "Mar", 4, WeatherKind.FOG, WEATHER_FRESH, 52, DayPhase.DAWN, WeatherDetail.SHOW_NOTABLE, 0, 0, 8, 90],
+        [FACE_HORIZON, APPEARANCE_LIGHT, 0, 1, true, 19, 58, "Fri", 4, "Jul", 23, WeatherKind.CLEAR, WEATHER_FRESH, 31, DayPhase.DUSK, WeatherDetail.SHOW_WIND, 22, 2, 14, 270],
+        [FACE_HORIZON, APPEARANCE_LIGHT, 1, 0, true, 14, 5, "Wed", 21, "Oct", 11, WeatherKind.RAIN, WEATHER_FRESH, 100, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, 9, 1, 38, 200],
+        [FACE_HORIZON, APPEARANCE_AUTO, 0, 0, true, 23, 12, "Sun", 6, "Dec", -3, WeatherKind.CLEAR, WEATHER_FRESH, 9, DayPhase.NIGHT, WeatherDetail.SHOW_OFF, -9, 0, 22, 20],
+        [FACE_HORIZON, APPEARANCE_LIGHT, 2, 2, false, 12, 30, "Thu", 18, "Jun", 21, WeatherKind.CLEAR, WEATHER_STALE, 67, DayPhase.DAY, WeatherDetail.SHOW_UV, 21, 7, 10, 180],
+        [FACE_ORBITAL, APPEARANCE_LIGHT, 0, 0, true, 10, 24, "Tue", 27, "Apr", 18, WeatherKind.PARTLY, WEATHER_FRESH, 84, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, 19, 7, 10, 300],
+        [FACE_ORBITAL, APPEARANCE_LIGHT, 3, 1, true, 6, 41, "Sat", 14, "Mar", 4, WeatherKind.FOG, WEATHER_FRESH, 52, DayPhase.DAWN, WeatherDetail.SHOW_FEELS, 2, 0, 9, 60],
+        [FACE_ORBITAL, APPEARANCE_LIGHT, 1, 2, true, 19, 58, "Fri", 4, "Jul", 23, WeatherKind.CLEAR, WEATHER_FRESH, 31, DayPhase.DUSK, WeatherDetail.SHOW_NOTABLE, 23, 3, 31, 90],
+        [FACE_ORBITAL, APPEARANCE_DARK, 2, 0, true, 23, 12, "Sun", 6, "Dec", -3, WeatherKind.SNOW, WEATHER_FRESH, 9, DayPhase.NIGHT, WeatherDetail.SHOW_NOTABLE, -8, 0, 12, 10],
+        [FACE_ORBITAL, APPEARANCE_DARK, 0, 1, true, 14, 5, "Wed", 21, "Oct", 11, WeatherKind.RAIN, WEATHER_FRESH, 100, DayPhase.DAY, WeatherDetail.SHOW_WIND, 9, 1, 18, 45],
+        [FACE_ORBITAL, APPEARANCE_LIGHT, 0, 0, false, 8, 0, "Mon", 1, "Jan", null, WeatherKind.NONE, WEATHER_MISSING, 67, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, null, null, null, null],
+        [FACE_TERRAIN, APPEARANCE_LIGHT, 0, 0, true, 10, 24, "Tue", 27, "Apr", 18, WeatherKind.PARTLY, WEATHER_FRESH, 84, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, 18, 8, 6, 120],
+        [FACE_TERRAIN, APPEARANCE_LIGHT, 1, 1, true, 6, 41, "Sat", 14, "Mar", 4, WeatherKind.FOG, WEATHER_FRESH, 52, DayPhase.DAWN, WeatherDetail.SHOW_FEELS, 1, 0, 9, 60],
+        [FACE_TERRAIN, APPEARANCE_LIGHT, 2, 2, true, 19, 58, "Fri", 4, "Jul", 23, WeatherKind.CLEAR, WEATHER_FRESH, 31, DayPhase.DUSK, WeatherDetail.SHOW_NOTABLE, 22, 2, 42, 315],
+        [FACE_TERRAIN, APPEARANCE_DARK, 0, 0, true, 23, 12, "Sun", 6, "Dec", -3, WeatherKind.SNOW, WEATHER_FRESH, 9, DayPhase.NIGHT, WeatherDetail.SHOW_NOTABLE, -10, 0, 15, 30],
+        [FACE_TERRAIN, APPEARANCE_DARK, 1, 2, true, 14, 5, "Wed", 21, "Oct", 11, WeatherKind.RAIN, WEATHER_FRESH, 100, DayPhase.DAY, WeatherDetail.SHOW_WIND, 8, 1, 24, 180],
+        [FACE_TERRAIN, APPEARANCE_LIGHT, 0, 0, false, 8, 0, "Mon", 1, "Jan", null, WeatherKind.NONE, WEATHER_MISSING, 67, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, null, null, null, null],
+        [FACE_LINE, APPEARANCE_LIGHT, 0, 1, true, 10, 24, "Tue", 27, "Apr", 18, WeatherKind.PARTLY, WEATHER_FRESH, 84, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, 17, 3, 12, 240],
+        [FACE_LINE, APPEARANCE_LIGHT, 1, 1, false, 19, 58, "Fri", 4, "Jul", 23, WeatherKind.CLEAR, WEATHER_FRESH, 31, DayPhase.DUSK, WeatherDetail.SHOW_WIND, 22, 2, 14, 270],
+        [FACE_LINE, APPEARANCE_LIGHT, 2, 0, true, 14, 5, "Wed", 21, "Oct", 11, WeatherKind.RAIN, WEATHER_FRESH, 100, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, 9, 1, 38, 200],
+        [FACE_LINE, APPEARANCE_DARK, 0, 1, true, 23, 12, "Sun", 6, "Dec", -3, WeatherKind.SNOW, WEATHER_FRESH, 9, DayPhase.NIGHT, WeatherDetail.SHOW_NOTABLE, -9, 0, 22, 20],
+        [FACE_ORBIT, APPEARANCE_LIGHT, 3, 1, true, 10, 24, "Tue", 27, "Apr", 18, WeatherKind.PARTLY, WEATHER_FRESH, 84, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, 19, 7, 10, 300],
+        [FACE_ORBIT, APPEARANCE_LIGHT, 3, 1, true, 19, 58, "Fri", 4, "Jul", 23, WeatherKind.CLEAR, WEATHER_FRESH, 31, DayPhase.DUSK, WeatherDetail.SHOW_NOTABLE, 23, 2, 12, 90],
+        [FACE_ORBIT, APPEARANCE_LIGHT, 2, 0, false, 6, 41, "Sat", 14, "Mar", 4, WeatherKind.FOG, WEATHER_FRESH, 52, DayPhase.DAWN, WeatherDetail.SHOW_FEELS, 1, 0, 9, 60],
+        [FACE_ORBIT, APPEARANCE_DARK, 3, 1, true, 23, 12, "Sun", 6, "Dec", -3, WeatherKind.SNOW, WEATHER_FRESH, 9, DayPhase.NIGHT, WeatherDetail.SHOW_NOTABLE, -8, 0, 12, 10],
+        [FACE_RELIEF, APPEARANCE_LIGHT, 0, 1, true, 10, 24, "Tue", 27, "Apr", 18, WeatherKind.PARTLY, WEATHER_FRESH, 84, DayPhase.DAY, WeatherDetail.SHOW_NOTABLE, 17, 3, 12, 240],
+        [FACE_RELIEF, APPEARANCE_LIGHT, 1, 1, true, 6, 41, "Sat", 14, "Mar", 4, WeatherKind.FOG, WEATHER_FRESH, 52, DayPhase.DAWN, WeatherDetail.SHOW_NOTABLE, 0, 0, 8, 90],
+        [FACE_RELIEF, APPEARANCE_LIGHT, 2, 2, true, 19, 58, "Fri", 4, "Jul", 23, WeatherKind.CLEAR, WEATHER_FRESH, 31, DayPhase.DUSK, WeatherDetail.SHOW_NOTABLE, 22, 2, 42, 315],
+        [FACE_RELIEF, APPEARANCE_DARK, 0, 1, true, 23, 12, "Sun", 6, "Dec", -3, WeatherKind.SNOW, WEATHER_FRESH, 9, DayPhase.NIGHT, WeatherDetail.SHOW_NOTABLE, -10, 0, 15, 30]
+    ];
+
+    //! Caption of each scenario, logged by DemoFeed so tools/sim/pick.py can label screenshots.
+    const LABELS = [
+        "Horizon, Fuji, day, calm: no detail",
+        "Horizon, Fuji, dawn, fog, feels colder",
+        "Horizon, Fuji, dusk, trail battery, wind pinned",
+        "Horizon, Coast, rain, strong wind",
+        "Horizon, Fuji, auto at night, 9%, detail off",
+        "Horizon, Ink, regular, stale weather, UV pinned",
+        "Orbital, Lavender, day, high UV",
+        "Orbital, Graphite, ticks, feels-like pinned",
+        "Orbital, Peach, cells, strong wind (top)",
+        "Orbital, Ocean, dark, snow, feels colder",
+        "Orbital, Lavender, dark, ticks, wind pinned",
+        "Orbital, Lavender, regular, no weather",
+        "Terrain, Sage, day, very high UV",
+        "Terrain, Forest, spot height, feels-like pinned",
+        "Terrain, Sand, scale bar, strong wind",
+        "Terrain, Sage, dark, snow, feels colder",
+        "Terrain, Forest, dark, scale bar, wind pinned",
+        "Terrain, Sage, regular, no weather",
+        "Line, Fuji, day, trail battery",
+        "Line, Coast, dusk, regular, wind pinned",
+        "Line, Ink, rain, battery on the ridge",
+        "Line, Fuji, dark, night, 9%, feels colder",
+        "Orbit, Graphite, ticks, high UV",
+        "Orbit, Graphite, ticks, calm",
+        "Orbit, Ocean, arc, regular, feels pinned",
+        "Orbit, Graphite, dark, 9%, feels colder",
+        "Relief, Sage, spot height, calm",
+        "Relief, Forest, dawn, feels colder",
+        "Relief, Sand, scale bar, strong wind",
+        "Relief, Sage, dark, 9%, feels colder"
+    ];
+
+    //! Number of scenarios.
+    function count() as Number {
+        return SCENARIOS.size();
+    }
+
+    //! Overwrites data and settings with scenario index.
+    function apply(index as Number, data as FaceData, settings as Settings) as Void {
+        var s = SCENARIOS[index] as Array;
+        settings.face = s[0] as Number;
+        settings.appearance = s[1] as Number;
+        settings.palette = s[2] as Number;
+        settings.batteryStyle = s[3] as Number;
+        settings.boldTime = s[4] as Boolean;
+        settings.dynamic = true;
+        settings.detail = s[15] as Number;
+        data.hour = s[5] as Number;
+        data.minute = s[6] as Number;
+        data.weekday = s[7] as String;
+        data.day = s[8] as Number;
+        data.month = s[9] as String;
+        data.temperature = s[10] as Number or Null;
+        data.weather = s[11] as Number;
+        data.weatherState = s[12] as Number;
+        data.battery = s[13] as Number;
+        data.phase = s[14] as Number;
+        data.feelsLike = s[16] as Number or Null;
+        data.uvIndex = s[17] as Number or Null;
+        data.windKmh = s[18] as Number or Null;
+        data.windBearing = s[19] as Number or Null;
+    }
+}

@@ -1,0 +1,70 @@
+<strings>
+    <string id="AppName">Atlas</string>
+
+    <string id="SettingsTitle">Atlas</string>
+    <string id="SettingFace">Watch face</string>
+    <string id="SettingPalette">Colour palette</string>
+    <string id="SettingAppearance">Appearance</string>
+    <string id="SettingWeight">Time weight</string>
+    <string id="SettingBattery">Battery indicator</string>
+    <string id="SettingDynamic">Dynamic sky</string>
+    <string id="SettingDetail">Weather detail</string>
+    <string id="SettingDetailHelp">Feels like, UV index or wind beside the weather</string>
+
+    <string id="SettingHorizonPalette">Horizon palette</string>
+    <string id="SettingOrbitalPalette">Orbital palette</string>
+    <string id="SettingTerrainPalette">Terrain palette</string>
+    <string id="SettingHorizonBattery">Horizon battery indicator</string>
+    <string id="SettingOrbitalBattery">Orbital battery indicator</string>
+    <string id="SettingTerrainBattery">Terrain battery indicator</string>
+    <string id="SettingLinePalette">Line palette</string>
+    <string id="SettingOrbitPalette">Orbit palette</string>
+    <string id="SettingReliefPalette">Relief palette</string>
+    <string id="SettingLineBattery">Line battery indicator</string>
+    <string id="SettingOrbitBattery">Orbit battery indicator</string>
+    <string id="SettingReliefBattery">Relief battery indicator</string>
+    <string id="SettingDynamicHelp">Horizon follows the time of day and the weather</string>
+
+    <string id="FaceHorizon">Horizon</string>
+    <string id="FaceOrbital">Orbital</string>
+    <string id="FaceTerrain">Terrain</string>
+    <string id="FaceLine">Line</string>
+    <string id="FaceOrbit">Orbit</string>
+    <string id="FaceRelief">Relief</string>
+
+    <string id="AppearanceLight">Light</string>
+    <string id="AppearanceDark">Dark</string>
+    <string id="AppearanceAuto">Auto (sunrise/sunset)</string>
+
+    <string id="WeightBold">Bold</string>
+    <string id="WeightRegular">Regular</string>
+
+    <string id="PaletteFuji">Fuji</string>
+    <string id="PaletteCoast">Coast</string>
+    <string id="PaletteInk">Ink</string>
+    <string id="PaletteLavender">Lavender</string>
+    <string id="PalettePeach">Peach</string>
+    <string id="PaletteOcean">Ocean</string>
+    <string id="PaletteGraphite">Graphite</string>
+    <string id="PaletteSage">Sage</string>
+    <string id="PaletteForest">Forest</string>
+    <string id="PaletteSand">Sand</string>
+
+    <string id="BatteryRidge">On the ridge</string>
+    <string id="BatteryTrail">Ridge trail</string>
+    <string id="BatteryPercent">Percentage only</string>
+    <string id="BatteryArc">Arc</string>
+    <string id="BatteryTicks">Ticks</string>
+    <string id="BatteryCells">Cells</string>
+    <string id="BatteryGauge">Gauge</string>
+    <string id="BatterySpot">Spot height</string>
+    <string id="BatteryScale">Scale bar</string>
+
+    <string id="DetailNotable">When notable</string>
+    <string id="DetailFeels">Feels like</string>
+    <string id="DetailUv">UV index</string>
+    <string id="DetailWind">Wind</string>
+
+    <string id="On">On</string>
+    <string id="Off">Off</string>
+</strings>

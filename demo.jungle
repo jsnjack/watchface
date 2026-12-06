@@ -1,0 +1,5 @@
+# Demo build for simulator screenshots: cycles through fixed scenarios every 3 s.
+project.manifest = manifest.xml
+base.sourcePath = source;test
+base.resourcePath = resources
+base.excludeAnnotations = live

@@ -1,0 +1,171 @@
+# Rendering and data flow
+
+This file describes how the watch face gets its data, how a face is drawn, and how
+to extend it with a palette, a setting or a face.
+
+## One update
+
+`FaceView.onUpdate` runs once a minute in low-power mode and once a second while the
+watch is in high-power mode (for a few seconds after a wrist turn). Each call:
+
+1. `Feed.update(data, settings)` refreshes `FaceData` and says what changed. The live
+   `Feed` (`source/model/Feed.mc`) calls `DataSource.read` only when the minute has
+   changed and then returns `FEED_DATA`; otherwise it returns `FEED_UNCHANGED`, so the
+   second-by-second updates cost one clock read. The demo `Feed`
+   (`source/demo/DemoFeed.mc`) applies a fixed scenario instead and returns
+   `FEED_SETTINGS` when the scenario changes, so the view rebuilds the renderer.
+2. The screen is composed from two layers. `background()` returns the cached
+   260 × 260 `BufferedBitmap`: it asks the renderer for `backgroundKey(data)` and
+   redraws the bitmap only when the key differs from the last one. The bitmap is copied
+   to the screen and `drawForeground` draws the time, date, weather and battery over it.
+3. While the watch is awake (between `onExitSleep` and `onEnterSleep`), the composed
+   screen goes into a second bitmap, the frame, which stays valid until the data or the
+   settings change. The once-a-second updates of that period then copy the frame
+   instead of drawing text again. Asleep, every update brings new data, so the view
+   composes straight onto the screen and a frame would only add a copy.
+
+If the graphics pool cannot hold either bitmap, the view draws that layer directly on
+every update. Settings changes arrive through `AtlasApp.onSettingsChanged`, which calls
+`FaceView.applySettings`: it reloads `Settings`, builds a new renderer and invalidates
+the background and the frame.
+
+## Data (`source/model`)
+
+`DataSource.read` fills `FaceData`:
+
+| Field | Source | Notes |
+|-------|--------|-------|
+| hour, minute | `System.getClockTime()` | always 24-hour |
+| weekday, day, month | `Gregorian.info(now, FORMAT_MEDIUM)` | English names when the localized ones have letters the fonts lack |
+| temperature, weather, weatherState | `Weather.getCurrentConditions()` | see below |
+| feelsLike, uvIndex, windKmh, windBearing | the same reading | rounded; wind converted from m/s; UV only where the API has it (API 5.1, which the FR255 has) |
+| battery | `System.getSystemStats().battery` | rounded, clamped to 0..100 |
+| phase | `DayPhase.at` with sunrise and sunset | sun times from `Weather.getSunrise/getSunset` at the observation location, looked up at most once an hour; 07:00 and 19:30 when unknown |
+
+Weather comes only from the watch's own cache, which the phone's Garmin Connect app
+fills. The face never asks for it, so it uses no network and no background process.
+`DataSource` reads that cache every 5 minutes (`WEATHER_READ_MINUTES`) and keeps the
+reading; its age is checked every minute. The reading's age decides how it is drawn:
+
+| Age | `weatherState` | Drawn as |
+|-----|----------------|----------|
+| up to 2 h | `WEATHER_FRESH` | icon and temperature; Horizon also shows the weather in the sky |
+| 2 to 6 h | `WEATHER_STALE` | icon and temperature in the muted colour; plain sky |
+| older, or none | `WEATHER_MISSING` | "--°" without an icon |
+
+`WeatherKind.fromCondition` maps all 54 `Weather.CONDITION_*` values onto seven
+glyphs (clear, partly cloudy, cloudy, rain, snow, thunder, fog). A different weather
+source can replace `readWeather` without touching the renderers.
+
+The day phases are dawn (45 min before sunrise to 60 min after), day, dusk (60 min
+before sunset to 45 min after) and night. Appearance "Auto" means dark at night.
+
+### Weather detail
+
+Each face has one slot for a weather detail: the feels-like temperature, the UV index,
+or the wind speed with an arrow pointing where the wind blows to.
+`WeatherDetail.pick(setting, data)` decides what goes in it:
+
+| Setting | Slot shows |
+|---------|------------|
+| When notable (default) | from a fresh reading only, the value furthest above its threshold relative to the threshold: UV 6 or more, wind 30 km/h or more, or a feels-like temperature 3° or more from the measured one. Ties go to UV, then wind. Empty when nothing is notable. |
+| Feels like, UV index, Wind | that value whenever the reading has it, muted when the reading is stale |
+| Off | nothing |
+
+`Draw.detail` draws the label or unit in the face's soft colour and the value in ink:
+"Feels −4°", "UV 7", or an arrow, "38" and "km/h".
+
+## Faces (`source/render`)
+
+Each face extends `FaceRenderer` and draws only from `FaceData`, `Settings` and the
+generated tables in `Gen`. Positions come from `Gen` layout constants; text is placed
+by the top of its digits (`Draw.text` subtracts the font's `*_TOP`).
+
+- **Horizon** (`HorizonFace`). The background key combines dark mode, day phase and
+  the sky weather, so the bitmap is redrawn a few times a day. The background is a
+  checkerboard sky of two colours, a horizon glow, the sun or moon, stars in dark mode,
+  four ridges from `Gen.RIDGE_0..3` with mist bands, and the weather
+  (cloud bands, rain hatching, fog). With "Dynamic sky" off, the colours stay on the
+  day phase, and no stars or weather are drawn in the sky. The battery sits on the near
+  ridge as a glyph and percentage, as a trail along `RIDGE_3` filled to the charge
+  level, or as the percentage alone. The weather detail is a small line above the date,
+  because the sun and moon flank the weather row and leave no room beside it.
+- **Orbital** (`OrbitalFace`). The background is a flat colour, with a checkerboard
+  for the palettes that use one; its key is only the dark mode. The battery indicator
+  follows the bezel as an arc with a knob, 60 ticks, or 15 cells over 270°. The time is
+  stacked and right-aligned, with a divider and a column for the date and weather. The
+  weather detail sits opposite the battery percentage: at the bottom inside the ring,
+  or at the top with the cells, whose percentage is at the bottom.
+- **Terrain** (`TerrainFace`). The background is one of six pre-rendered contour maps
+  (`Rez.Drawables.Terrain<Palette><Light|Dark>`); its key is only the dark mode. The
+  contours were cleared around the text zones when `tools/assets.py` rendered them.
+  The battery is a gauge glyph, a spot-height triangle or a map scale bar. The weather
+  detail is a third line in the date column, in the capitals of the weekday label; its
+  text zone is part of the date column's zone, so the contours stay clear of it.
+
+Line, Orbit and Relief are subclasses of these three. They keep the parent's layout,
+fonts, weather and detail, and override only the protected hooks they change:
+
+- **Line** (`LineFace` extends `HorizonFace`). The background has Horizon's sky
+  without the horizon glow (with no filled ridges to cover it, it would show as a box), the sun or moon as two thin rings, and ridges 0, 1 and 3 as 1–2 px lines in
+  `Gen.LN_PAL` colours (far, mid, near) instead of filled ridges. Horizon's ridge
+  colours would vanish as lines in dark mode, so Line has its own table, `LINE` in
+  `production.py`. Rain and thunder are a hatch over the sky; there are no stars or
+  cloud bands. The date is in capitals. With the trail style, the near ridge line is
+  drawn in the foreground: in the accent colour up to the charge level and in the near
+  line colour after it, with a marker at the cut and the percentage below it.
+- **Orbit** (`OrbitFace` extends `OrbitalFace`). Hours in the time weight over
+  regular-weight minutes, no divider, and a date column of the weekday in capitals over
+  "day month". The default battery style is the 60 ticks.
+- **Relief** (`ReliefFace` extends `TerrainFace`). Only the background differs: one of
+  six pre-rendered height-band maps (`Rez.Drawables.Relief<Palette><Light|Dark>`). The
+  map is seven bands from `RELIEF` in `production.py`, each a flat colour or a
+  checkerboard of two, with thin contours between the upper bands. Around the text
+  zones the height drops to the lowest band, so text always sits on its flat colour.
+
+`Draw` holds what the faces share: the checkerboard and hatch fills (45° lines inside
+a clip, which costs far fewer calls than single pixels), text placement, the weather
+glyphs, the battery glyph, temperature text with a real minus sign, and the low-battery
+threshold (15%).
+
+## Energy
+
+The face is built to keep the processor asleep:
+
+- Nothing changes faster than once a minute: no seconds, no animation, no
+  `onPartialUpdate`, no timers, and no background service.
+- No network requests, sensor reads or permissions. All data comes from values the
+  watch already keeps: the clock, the battery level and the weather cache.
+- The weather cache is read every 5 minutes and sun times once an hour.
+- The background is drawn into a bitmap only when it changes: a few times a day on
+  Horizon, and only on a light/dark switch on Orbital and Terrain.
+- In the seconds after a wrist turn, when the system asks for an update every second,
+  the face copies one finished frame instead of drawing the text again.
+
+## Memory
+
+The demo build logs memory after each scenario. The largest was 52,760 of 126,792
+bytes. The background and frame bitmaps (260 × 260 at 8 bits per pixel, about 66 KB
+each) and the fonts live in the separate graphics pool, not in the app's memory. The
+release PRG is about 260 KB, most of it fonts and the twelve Terrain and Relief maps.
+
+## Adding things
+
+- **A palette.** Add an entry to `HORIZON`, `ORBITAL` or `TERRAIN` in
+  `tools/production.py` (light and dark), and the sibling's entry to `LINE` or `RELIEF`
+  (Orbit uses `ORBITAL` as it is), a `Palette<Name>` string in
+  `resources/strings/strings.xml`, and the string to `SettingLabels.palettes` in
+  `source/settings/SettingsMenu.mc` and to the matching list in
+  `resources/settings/settings.xml`. `make assets` updates the tables and, for Terrain,
+  renders the new maps and adds them to `drawables.xml`; also add the resource ids to
+  the lists in `TerrainFace.drawBackground` and `ReliefFace.drawBackground`. The palette
+  count in `Gen` updates itself.
+- **A face.** Add a `FACE_*` id in `Settings.mc` (ids are stored, so append), its
+  palette and battery keys and defaults in `SettingKeys`, its place in
+  `SettingLabels.FACE_ORDER`, the properties, settings entries and strings, a case in
+  `FaceView.newRenderer`, and demo scenarios in `Demo.mc`.
+- **A setting.** Add the property (`resources/settings/properties.xml`), the
+  Connect-app entry (`settings.xml`), the strings, a key in `SettingKeys`, a field in
+  `Settings` read in `load()`, and a menu item in `SettingsMenu`.
+- **A layout change.** Edit `LAYOUT` (and for Terrain, `TERRAIN_ZONES`) in
+  `tools/production.py`. Mirror it in the design render if the gallery should match.
