@@ -8,7 +8,11 @@ tool and gives us control the GUI lacks:
 * tracking per font, and a separate advance for ':' so the colon sits
   optically centred and slightly tighter than a digit cell;
 * the line box starts at the top of the tallest included glyph, so
-  drawText(y) puts the cap/digit top at a known offset (stored in the JSON).
+  drawText(y) puts the cap/digit top at a known offset (stored in the JSON);
+* one-bit glyphs rendered with the font's hinting. The FR255 cannot draw
+  anti-aliased custom fonts: the resource compiler reduces smooth glyphs to one
+  bit on its own terms, which leaves uneven strokes. Hinted one-bit glyphs come
+  through unchanged.
 
 Fonts are described in FONTS below and written to resources/fonts/.
 """
@@ -41,7 +45,7 @@ class FontSpec:
     tabular: bool = True
     tracking: int = 0  # extra px added to every advance
     colon_advance: float = 0.55  # colon cell as a fraction of a digit cell
-    antialias: bool = True
+    antialias: bool = False
     opsz: int | None = None
     cap: int | None = None  # target digit height in px; overrides size
     extra: dict = field(default_factory=dict)
@@ -218,18 +222,20 @@ FONTS = [
     # Horizon: Manrope, calm and humanist-geometric
     _f("HzTimeB", MR, 54, 800, tracking=-1),
     _f("HzTimeR", MR, 54, 560, tracking=-1),
-    _f("HzText", MR, 14, 650, TEXT, tabular=False),
-    _f("HzSmall", MR, 11, 750, TEXT, tabular=False, tracking=1),
+    # One-bit text weights are heavier than the old anti-aliased ones, so that hinted
+    # strokes stay two pixels wide and the text keeps its weight.
+    _f("HzText", MR, 14, 760, TEXT, tabular=False),
+    _f("HzSmall", MR, 11, 800, TEXT, tabular=False, tracking=1),
     # Orbital: Sora, geometric with a slightly futuristic edge
     _f("OrTimeB", SR, 64, 640, tracking=-2),
     _f("OrTimeR", SR, 64, 400, tracking=-2),
-    _f("OrTextB", SR, 16, 640, TEXT, tabular=False),
-    _f("OrText", SR, 13, 480, TEXT, tabular=False),
+    _f("OrTextB", SR, 16, 730, TEXT, tabular=False),
+    _f("OrText", SR, 13, 600, TEXT, tabular=False),
     # Terrain: Space Grotesk, technical and cartographic
     _f("TrTimeB", SG, 66, 700, tracking=-2),
     _f("TrTimeR", SG, 66, 480, tracking=-2),
-    _f("TrTextB", SG, 16, 700, TEXT, tabular=False),
-    _f("TrLabel", SG, 10, 640, TEXT, tabular=False, tracking=1),
+    _f("TrTextB", SG, 16, 760, TEXT, tabular=False),
+    _f("TrLabel", SG, 10, 720, TEXT, tabular=False, tracking=1),
 ]
 
 

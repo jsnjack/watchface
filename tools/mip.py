@@ -2,9 +2,10 @@
 
 The FR255 has a 260x260 round MIP display with an ARGB2222 pixel format:
 each of R, G, B has 4 levels (0x00, 0x55, 0xAA, 0xFF), so 64 colours.
-There is no alpha blending for bitmaps. Anti-aliased fonts and primitives
-blend with the pixel underneath and then land on the nearest palette colour,
-which is what this module models.
+There is no alpha blending for bitmaps. Anti-aliased primitives blend with the
+pixel underneath and then land on the nearest palette colour, which is what this
+module models. Custom fonts are one-bit on this device (tools/fontgen.py), so
+text is drawn without blending.
 
 Canvas mirrors the subset of Toybox.Graphics.Dc that the watch faces use, so
 a concept drawn here can be ported to Monkey C call for call.
@@ -51,7 +52,7 @@ def quantize(arr: np.ndarray) -> np.ndarray:
 class BmFont:
     """A BMFont (.fnt text + .png page) as produced by tools/fontgen.py."""
 
-    def __init__(self, fnt_path: Path, antialias: bool = True):
+    def __init__(self, fnt_path: Path, antialias: bool = False):
         fnt_path = Path(fnt_path)
         self.antialias = antialias
         self.chars: dict[str, dict] = {}

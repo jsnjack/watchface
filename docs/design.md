@@ -61,9 +61,9 @@ The low-battery colour (15% and below) is red in light mode and orange in dark m
 
 | Face | Family | Time (digit height) | Text (cap height) |
 |------|--------|---------------------|-------------------|
-| Horizon, Line | Manrope | weight 800, or 560 with "Regular"; 54 px | weight 650 at 14 px; weight 750 at 11 px for small labels |
-| Orbital, Orbit | Sora | weight 640, or 400 with "Regular"; 64 px; Orbit's minutes always 400 | weight 640 at 16 px; weight 480 at 13 px |
-| Terrain, Relief | Space Grotesk | weight 700, or 480 with "Regular"; 66 px | weight 700 at 16 px; weight 640 at 10 px for labels |
+| Horizon, Line | Manrope | weight 800, or 560 with "Regular"; 54 px | weight 760 at 14 px; weight 800 at 11 px for small labels |
+| Orbital, Orbit | Sora | weight 640, or 400 with "Regular"; 64 px; Orbit's minutes always 400 | weight 730 at 16 px; weight 600 at 13 px |
+| Terrain, Relief | Space Grotesk | weight 700, or 480 with "Regular"; 66 px | weight 760 at 16 px; weight 720 at 10 px for labels |
 
 The weather detail (feels like, UV index or wind) uses each face's small text style,
 with the label or unit in the soft colour and the value in ink. It goes where the face
@@ -77,7 +77,12 @@ date on Terrain, in the weekday's capitals.
   exact pixel height.
 - Digits are tabular: every digit gets the same advance and is centred in it, so the
   time never shifts sideways. The colon gets a narrower cell.
-- Glyphs are anti-aliased; the device maps the alpha onto its palette.
+- Glyphs are one bit per pixel, rendered with the font's hinting so strokes line up
+  with the pixel grid. The FR255 cannot draw anti-aliased custom fonts: given smooth
+  glyphs, the resource compiler reduces them to one bit itself and leaves uneven
+  strokes. Hinted one-bit glyphs pass through unchanged (the simulator's digits match
+  them pixel for pixel), and the text weights are a step heavier than they would be
+  with anti-aliasing, so strokes stay two pixels wide.
 - Each font only contains the characters it needs: digits and colon for the time, a
   basic Latin set (`fontgen.TEXT`) for text.
 - `assets.py` writes each font's metrics into `Gen` (`*_TOP` rows above the digit top,

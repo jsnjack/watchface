@@ -79,7 +79,10 @@ def build_fonts():
         j.unlink()
     xml = [
         "<fonts>",
-        *(f'    <font id="{spec.id}" filename="{spec.id}.fnt" antialias="true"/>' for spec in fontgen.FONTS),
+        *(
+            f'    <font id="{spec.id}" filename="{spec.id}.fnt" antialias="{str(spec.antialias).lower()}"/>'
+            for spec in fontgen.FONTS
+        ),
         "</fonts>",
     ]
     (FONT_DIR / "fonts.xml").write_text("\n".join(xml) + "\n")

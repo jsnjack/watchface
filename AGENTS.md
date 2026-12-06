@@ -93,6 +93,8 @@ There is no Monkey C formatter in the SDK; match the surrounding style by hand
 - `Dc.fillPolygon` takes at most 64 points. Horizon ridges are 34 points plus 2 to close.
 - Only BMFont (`.fnt`) bitmap fonts work on this device; vector fonts and radial text do
   not. Font metrics (`*_TOP`, `*_CAP` in Gen) place text by the top of its digits.
+- The FR255 draws custom fonts one bit per pixel and ignores `antialias="true"`, so
+  `fontgen.py` renders hinted one-bit glyphs; smooth glyphs come out ragged.
 - `monkeydo -t` exits 1 even when every test passes; `tools/sim/sim-shot.sh` decides by
   the `PASSED (... failed=0, errors=0)` line.
 - Under `scripts/headless-gui.sh` there is no systemd session bus, so Podman needs
