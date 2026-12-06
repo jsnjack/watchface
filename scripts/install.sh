@@ -34,6 +34,7 @@ if ! APPS=$(find_apps); then
     }
 fi
 
-cp "$PRG" "$APPS/"
+# Plain cp cannot create files on an MTP mount (gvfs FUSE); gio copy goes through gvfs.
+gio copy "$PRG" "$APPS/"
 sync
 echo "install: copied $(basename "$PRG") to $APPS"

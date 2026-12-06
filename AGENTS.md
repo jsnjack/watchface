@@ -100,6 +100,8 @@ There is no Monkey C formatter in the SDK; match the surrounding style by hand
   `HEADLESS_SHARE_RUNTIME=1` (done in the Makefile).
 - Never run the simulator on the desktop; always go through the Makefile targets.
 - `developer_key` signs every PRG. It is private and listed in `.gitignore`.
+- The watch mounts over MTP, where plain `cp` fails with "Operation not supported";
+  `scripts/install.sh` copies with `gio copy`.
 - Localized weekday or month names with letters the bitmap fonts lack fall back to
   English (`DataSource.isPlainAscii`).
 
