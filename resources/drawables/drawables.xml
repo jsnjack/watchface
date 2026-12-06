@@ -1,0 +1,15 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher.png"/>
+    <bitmap id="TerrainSageLight" filename="terrain/TerrainSageLight.png" dithering="none" compress="true"/>
+    <bitmap id="TerrainSageDark" filename="terrain/TerrainSageDark.png" dithering="none" compress="true"/>
+    <bitmap id="TerrainForestLight" filename="terrain/TerrainForestLight.png" dithering="none" compress="true"/>
+    <bitmap id="TerrainForestDark" filename="terrain/TerrainForestDark.png" dithering="none" compress="true"/>
+    <bitmap id="TerrainSandLight" filename="terrain/TerrainSandLight.png" dithering="none" compress="true"/>
+    <bitmap id="TerrainSandDark" filename="terrain/TerrainSandDark.png" dithering="none" compress="true"/>
+    <bitmap id="ReliefSageLight" filename="terrain/ReliefSageLight.png" dithering="none" compress="true"/>
+    <bitmap id="ReliefSageDark" filename="terrain/ReliefSageDark.png" dithering="none" compress="true"/>
+    <bitmap id="ReliefForestLight" filename="terrain/ReliefForestLight.png" dithering="none" compress="true"/>
+    <bitmap id="ReliefForestDark" filename="terrain/ReliefForestDark.png" dithering="none" compress="true"/>
+    <bitmap id="ReliefSandLight" filename="terrain/ReliefSandLight.png" dithering="none" compress="true"/>
+    <bitmap id="ReliefSandDark" filename="terrain/ReliefSandDark.png" dithering="none" compress="true"/>
+</drawables>

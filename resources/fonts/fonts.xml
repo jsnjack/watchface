@@ -1,0 +1,14 @@
+<fonts>
+    <font id="HzTimeB" filename="HzTimeB.fnt" antialias="true"/>
+    <font id="HzTimeR" filename="HzTimeR.fnt" antialias="true"/>
+    <font id="HzText" filename="HzText.fnt" antialias="true"/>
+    <font id="HzSmall" filename="HzSmall.fnt" antialias="true"/>
+    <font id="OrTimeB" filename="OrTimeB.fnt" antialias="true"/>
+    <font id="OrTimeR" filename="OrTimeR.fnt" antialias="true"/>
+    <font id="OrTextB" filename="OrTextB.fnt" antialias="true"/>
+    <font id="OrText" filename="OrText.fnt" antialias="true"/>
+    <font id="TrTimeB" filename="TrTimeB.fnt" antialias="true"/>
+    <font id="TrTimeR" filename="TrTimeR.fnt" antialias="true"/>
+    <font id="TrTextB" filename="TrTextB.fnt" antialias="true"/>
+    <font id="TrLabel" filename="TrLabel.fnt" antialias="true"/>
+</fonts>
