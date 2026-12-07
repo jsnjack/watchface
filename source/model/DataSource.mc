@@ -1,6 +1,5 @@
 import Toybox.Lang;
 import Toybox.Math;
-import Toybox.Position;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -24,8 +23,11 @@ class DataSource {
 
     private var _sunrise as Number = DayPhase.DEFAULT_SUNRISE;
     private var _sunset as Number = DayPhase.DEFAULT_SUNSET;
-    //! Day of year * 24 + hour of the last sun-time lookup; it runs at most once an hour.
-    private var _sunKey as Number = -1;
+    //! Local midnight of the day the date was read for (seconds since the epoch). The date is
+    //! read again only when it changes.
+    private var _day as Number = -1;
+    //! Observation time of the reading the sun times were looked up for.
+    private var _sunObserved as Number = -1;
     //! The last weather reading and when it was taken (minutes since the epoch).
     private var _conditions as Weather.CurrentConditions or Null = null;
     private var _conditionsMinute as Number or Null = null;
@@ -33,23 +35,45 @@ class DataSource {
     function initialize() {
     }
 
-    //! Fills data with the current state.
-    function read(data as FaceData) as Void {
-        var clock = System.getClockTime();
+    //! Fills data with the current state at clock, the time Feed has just read. Returns true
+    //! when anything but the time changed, so the view draws the date, weather and battery
+    //! again only then. Every minute this costs a battery read and a few comparisons; the date
+    //! is read once a day, the weather cache every WEATHER_READ_MINUTES, and the sun times on
+    //! a new day or a new weather observation.
+    function read(data as FaceData, clock as ClockTime) as Boolean {
         data.hour = clock.hour;
         data.minute = clock.min;
         var now = Time.now();
-        readDate(data, now);
+        var changed = false;
+        var day = Time.today().value();
+        var newDay = day != _day;
+        if (newDay) {
+            _day = day;
+            readDate(data, now);
+            changed = true;
+        }
         var nowMinute = now.value() / 60;
         var last = _conditionsMinute;
-        if (last == null || nowMinute - last >= WEATHER_READ_MINUTES || nowMinute < last) {
+        var newReading = last == null || nowMinute - last >= WEATHER_READ_MINUTES || nowMinute < last;
+        if (newReading) {
             _conditions = (Toybox has :Weather) ? Weather.getCurrentConditions() : null;
             _conditionsMinute = nowMinute;
         }
-        var location = readWeather(data, now);
-        data.battery = batteryPercent(System.getSystemStats().battery);
-        updateSunTimes(now, location, clock.hour);
-        data.phase = DayPhase.at(clock.hour * 60 + clock.min, _sunrise, _sunset);
+        // Between readings only the reading's age can change what the face shows.
+        if (newReading || stateAt(now) != data.weatherState) {
+            changed = readWeather(data, now) || changed;
+        }
+        if (newDay || newReading) {
+            updateSunTimes(now, newDay);
+        }
+        var battery = batteryPercent(System.getSystemStats().battery);
+        var phase = DayPhase.at(clock.hour * 60 + clock.min, _sunrise, _sunset);
+        if (battery != data.battery || phase != data.phase) {
+            data.battery = battery;
+            data.phase = phase;
+            changed = true;
+        }
+        return changed;
     }
 
     private function readDate(data as FaceData, now as Moment) as Void {
@@ -66,55 +90,83 @@ class DataSource {
         data.month = month;
     }
 
-    //! Fills the weather fields from the last reading, aged to now. Returns the observation
-    //! location, for sun times.
-    private function readWeather(data as FaceData, now as Moment) as Location or Null {
+    //! Fills the weather fields from the last reading, aged to now. Returns true when any of
+    //! them changed.
+    private function readWeather(data as FaceData, now as Moment) as Boolean {
+        var before = weatherValues(data);
         data.temperature = null;
         data.weather = WeatherKind.NONE;
-        data.weatherState = WEATHER_MISSING;
         data.feelsLike = null;
         data.uvIndex = null;
         data.windKmh = null;
         data.windBearing = null;
+        data.weatherState = stateAt(now);
         var conditions = _conditions;
-        if (conditions == null || conditions.temperature == null) {
-            return null;
+        if (conditions != null && data.weatherState != WEATHER_MISSING) {
+            data.temperature = rounded(conditions.temperature);
+            var condition = conditions.condition;
+            data.weather = condition != null ? WeatherKind.fromCondition(condition) : WeatherKind.NONE;
+            data.feelsLike = rounded(conditions.feelsLikeTemperature);
+            if (conditions has :uvIndex) {
+                data.uvIndex = rounded(conditions.uvIndex);
+            }
+            var wind = conditions.windSpeed;
+            if (wind != null) {
+                data.windKmh = kmh(wind);
+                data.windBearing = conditions.windBearing;
+            }
         }
-        var observed = conditions.observationTime;
-        var age = observed != null ? now.value() - observed.value() : 0;
-        data.weatherState = weatherState(age);
-        if (data.weatherState == WEATHER_MISSING) {
-            return conditions.observationLocationPosition;
-        }
-        data.temperature = rounded(conditions.temperature);
-        var condition = conditions.condition;
-        data.weather = condition != null ? WeatherKind.fromCondition(condition) : WeatherKind.NONE;
-        data.feelsLike = rounded(conditions.feelsLikeTemperature);
-        if (conditions has :uvIndex) {
-            data.uvIndex = rounded(conditions.uvIndex);
-        }
-        var wind = conditions.windSpeed;
-        if (wind != null) {
-            data.windKmh = kmh(wind);
-            data.windBearing = conditions.windBearing;
-        }
-        return conditions.observationLocationPosition;
+        return differs(before, weatherValues(data));
     }
 
-    private function updateSunTimes(now as Moment, location as Location or Null, hour as Number) as Void {
-        var key = Gregorian.info(now, Time.FORMAT_SHORT).day * 24 + hour;
-        if (key == _sunKey || location == null || !(Weather has :getSunrise)) {
+    //! weatherState of the last reading at now; WEATHER_MISSING without a reading.
+    private function stateAt(now as Moment) as Number {
+        var conditions = _conditions;
+        if (conditions == null || conditions.temperature == null) {
+            return WEATHER_MISSING;
+        }
+        var observed = conditions.observationTime;
+        return weatherState(observed != null ? now.value() - observed.value() : 0);
+    }
+
+    //! Looks up sunrise and sunset at the reading's location on a new day, and when a new
+    //! observation arrives, which may come from somewhere else.
+    private function updateSunTimes(now as Moment, newDay as Boolean) as Void {
+        var conditions = _conditions;
+        if (!(Weather has :getSunrise) || conditions == null) {
             return;
         }
-        _sunKey = key;
-        var rise = Weather.getSunrise(location as Location, now);
-        var set = Weather.getSunset(location as Location, now);
+        var location = conditions.observationLocationPosition;
+        var observed = conditions.observationTime;
+        var stamp = observed != null ? observed.value() : 0;
+        if (location == null || (!newDay && stamp == _sunObserved)) {
+            return;
+        }
+        _sunObserved = stamp;
+        var rise = Weather.getSunrise(location, now);
+        var set = Weather.getSunset(location, now);
         if (rise == null || set == null) {
             // Polar day or night: keep the previous (or default) times.
             return;
         }
         _sunrise = minuteOfDay(rise);
         _sunset = minuteOfDay(set);
+    }
+
+    //! The weather fields of data, to compare before and after a reading.
+    private static function weatherValues(data as FaceData) as Array<Number or Null> {
+        return [data.temperature, data.weather, data.weatherState, data.feelsLike, data.uvIndex, data.windKmh,
+                data.windBearing];
+    }
+
+    //! True when two equally long lists of values differ anywhere.
+    static function differs(a as Array<Number or Null>, b as Array<Number or Null>) as Boolean {
+        for (var i = 0; i < a.size(); i++) {
+            if (a[i] != b[i]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     //! Freshness of a weather reading that is ageSeconds old.

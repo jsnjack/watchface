@@ -10,24 +10,29 @@ watch is in high-power mode (for a few seconds after a wrist turn). Each call:
 
 1. `Feed.update(data, settings)` refreshes `FaceData` and says what changed. The live
    `Feed` (`source/model/Feed.mc`) calls `DataSource.read` only when the minute has
-   changed and then returns `FEED_DATA`; otherwise it returns `FEED_UNCHANGED`, so the
-   second-by-second updates cost one clock read. The demo `Feed`
-   (`source/demo/DemoFeed.mc`) applies a fixed scenario instead and returns
+   changed. It returns `FEED_DATA` when more than the time changed (the date, weather,
+   battery level or day phase), `FEED_TIME` when only the time did, and otherwise
+   `FEED_UNCHANGED`, so the second-by-second updates cost one clock read. The demo
+   `Feed` (`source/demo/DemoFeed.mc`) applies a fixed scenario instead and returns
    `FEED_SETTINGS` when the scenario changes, so the view rebuilds the renderer.
-2. The screen is composed from two layers. `background()` returns the cached
-   260 × 260 `BufferedBitmap`: it asks the renderer for `backgroundKey(data)` and
-   redraws the bitmap only when the key differs from the last one. The bitmap is copied
-   to the screen and `drawForeground` draws the time, date, weather and battery over it.
+2. The screen is composed from three cached 260 × 260 `BufferedBitmap` layers, each
+   redrawn only when what it shows changes:
+   - the background (`drawBackground`), redrawn when the renderer's
+     `backgroundKey(data)` differs from the last one, a few times a day at most;
+   - the information layer: the background copied, with `drawInfo` drawing the date,
+     weather and battery over it. It is redrawn after `FEED_DATA` or `FEED_SETTINGS`, or
+     when the background changed;
+   - the time, drawn by `drawTime` over a copy of the information layer on every update.
 3. While the watch is awake (between `onExitSleep` and `onEnterSleep`), the composed
-   screen goes into a second bitmap, the frame, which stays valid until the data or the
-   settings change. The once-a-second updates of that period then copy the frame
-   instead of drawing text again. Asleep, every update brings new data, so the view
-   composes straight onto the screen and a frame would only add a copy.
+   screen goes into a third bitmap, the frame, which stays valid until the minute, the
+   data or the settings change. The once-a-second updates of that period copy the frame.
+   Asleep, every update brings a new minute, so the view composes straight onto the
+   screen and a frame would only add a copy.
 
-If the graphics pool cannot hold either bitmap, the view draws that layer directly on
-every update. Settings changes arrive through `AtlasApp.onSettingsChanged`, which calls
+If the graphics pool cannot hold a layer, the view draws that layer directly instead.
+Settings changes arrive through `AtlasApp.onSettingsChanged`, which calls
 `FaceView.applySettings`: it reloads `Settings`, builds a new renderer and invalidates
-the background and the frame.
+every layer.
 
 ## Data (`source/model`)
 
@@ -36,16 +41,17 @@ the background and the frame.
 | Field | Source | Notes |
 |-------|--------|-------|
 | hour, minute | `System.getClockTime()` | always 24-hour |
-| weekday, day, month | `Gregorian.info(now, FORMAT_MEDIUM)` | English names when the localized ones have letters the fonts lack |
+| weekday, day, month | `Gregorian.info(now, FORMAT_MEDIUM)` | read when `Time.today()` changes; English names when the localized ones have letters the fonts lack |
 | temperature, weather, weatherState | `Weather.getCurrentConditions()` | see below |
 | feelsLike, uvIndex, windKmh, windBearing | the same reading | rounded; wind converted from m/s; UV only where the API has it (API 5.1, which the FR255 has) |
 | battery | `System.getSystemStats().battery` | rounded, clamped to 0..100 |
-| phase | `DayPhase.at` with sunrise and sunset | sun times from `Weather.getSunrise/getSunset` at the observation location, looked up at most once an hour; 07:00 and 19:30 when unknown |
+| phase | `DayPhase.at` with sunrise and sunset | sun times from `Weather.getSunrise/getSunset` at the observation location, looked up on a new day and when a new observation arrives; 07:00 and 19:30 when unknown |
 
 Weather comes only from the watch's own cache, which the phone's Garmin Connect app
 fills. The face never asks for it, so it uses no network and no background process.
 `DataSource` reads that cache every 5 minutes (`WEATHER_READ_MINUTES`) and keeps the
-reading; its age is checked every minute. The reading's age decides how it is drawn:
+reading; its age is checked every minute. The weather fields count as changed only when
+a reading or its age changes what they hold. The reading's age decides how it is drawn:
 
 | Age | `weatherState` | Drawn as |
 |-----|----------------|----------|
@@ -116,10 +122,10 @@ fonts, weather and detail, and override only the protected hooks they change:
   colours would vanish as lines in dark mode, so Line has its own table, `LINE` in
   `production.py`. Rain and thunder are a hatch over the sky; there are no stars or
   cloud bands. The date is in capitals. With the trail style, the near ridge line is
-  drawn in the foreground: in the accent colour up to the charge level and in the near
+  drawn in the information layer: in the accent colour up to the charge level and in the near
   line colour after it, with a marker at the cut and the percentage below it.
 - **Orbit** (`OrbitFace` extends `OrbitalFace`). Hours in the time weight over
-  regular-weight minutes, both in ink, no divider, and a date column of the weekday in capitals over
+  regular-weight minutes (`_minutes`), both in ink (`minuteColor`), no divider, and a date column of the weekday in capitals over
   "day month". The default battery style is the 60 ticks.
 - **Relief** (`ReliefFace` extends `TerrainFace`). Only the background differs: one of
   six pre-rendered height-band maps (`Rez.Drawables.Relief<Palette><Light|Dark>`). The
@@ -134,23 +140,32 @@ threshold (15%).
 
 ## Energy
 
-The face is built to keep the processor asleep:
+The face does no more between minutes than Garmin's own faces:
 
 - Nothing changes faster than once a minute: no seconds, no animation, no
   `onPartialUpdate`, no timers, and no background service.
 - No network requests, sensor reads or permissions. All data comes from values the
   watch already keeps: the clock, the battery level and the weather cache.
-- The weather cache is read every 5 minutes and sun times once an hour.
-- The background is drawn into a bitmap only when it changes: a few times a day on
-  Horizon, and only on a light/dark switch on Orbital and Terrain.
+- A minute asleep costs a clock and battery read, a few comparisons, one bitmap copy and
+  the time's two numbers. The date is read once a day, the weather cache every 5
+  minutes, and the sun times on a new day or a new observation.
+- The information layer is redrawn only when the date, weather, battery level or day
+  phase changes, a few times an hour at most; the background a few times a day on
+  Horizon and Line, and only on a light/dark switch on Orbital and Terrain.
 - In the seconds after a wrist turn, when the system asks for an update every second,
-  the face copies one finished frame instead of drawing the text again.
+  the face copies the finished frame.
+
+Measured in the simulator over 300 updates each, a minute's update costs 4.4 to 12
+times less than redrawing the date, weather and battery every minute did: 4.6 times on
+Orbital, 12 on Orbit (its 60 ticks), and the data read half as much. The simulator runs
+on a desktop processor, so only these ratios carry over to the watch.
 
 ## Memory
 
 The demo build logs memory after each scenario. The largest was 52,760 of 126,792
-bytes. The background and frame bitmaps (260 × 260 at 8 bits per pixel, about 66 KB
-each) and the fonts live in the separate graphics pool, not in the app's memory. The
+bytes. The three layer bitmaps (260 × 260 at 8 bits per pixel, about 66 KB each, so
+about 200 KB of the 1 MB pool in the FR255 device definition) and the fonts live in the
+separate graphics pool, not in the app's memory. The
 release PRG is about 260 KB, most of it fonts and the twelve Terrain and Relief maps.
 
 ## Adding things

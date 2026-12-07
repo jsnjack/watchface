@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.Test;
 import Toybox.Weather;
 
@@ -84,6 +85,30 @@ function weatherStateAgesOut(logger as Logger) as Boolean {
         && DataSource.weatherState(DataSource.STALE_AFTER + 1) == WEATHER_STALE
         && DataSource.weatherState(DataSource.EXPIRED_AFTER) == WEATHER_STALE
         && DataSource.weatherState(DataSource.EXPIRED_AFTER + 1) == WEATHER_MISSING;
+}
+
+(:test)
+function weatherChangeComparesEveryValue(logger as Logger) as Boolean {
+    var a = [18, 1, WEATHER_FRESH, null, 7, 1000000, null] as Array<Number or Null>;
+    var same = [18, 1, WEATHER_FRESH, null, 7, 1000000, null] as Array<Number or Null>;
+    var otherWind = [18, 1, WEATHER_FRESH, null, 7, 1000001, null] as Array<Number or Null>;
+    var feelsAppears = [18, 1, WEATHER_FRESH, 17, 7, 1000000, null] as Array<Number or Null>;
+    return !DataSource.differs(a, same) && DataSource.differs(a, otherWind) && DataSource.differs(a, feelsAppears);
+}
+
+(:test)
+function readReportsChangesOnlyOnce(logger as Logger) as Boolean {
+    var source = new DataSource();
+    var data = new FaceData();
+    // The first read fills everything; a second one in the same minute finds nothing new.
+    // (A minute or a battery level could tick over between the two, but not within a test.)
+    var first = source.read(data, System.getClockTime());
+    var second = source.read(data, System.getClockTime());
+    if (!first || second) {
+        logger.error("first read changed=" + first + ", second read changed=" + second);
+        return false;
+    }
+    return true;
 }
 
 (:test)

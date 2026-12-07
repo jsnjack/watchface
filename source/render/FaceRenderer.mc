@@ -1,9 +1,12 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 
-//! A face draws in two layers. The background (sky, landscape, contours) is rendered
-//! into a cached bitmap and redrawn only when backgroundKey changes; the foreground
-//! (time, date, weather, battery) is drawn over it on every update.
+//! A face draws in three layers, so that each is drawn only as often as it changes:
+//! - the background (sky, landscape, contours), cached until backgroundKey changes, which
+//!   happens a few times a day at most;
+//! - the information (date, weather, battery), cached over the background until that data
+//!   changes, a few times an hour at most;
+//! - the time, drawn over the cached layers every minute.
 class FaceRenderer {
     protected var _settings as Settings;
 
@@ -16,12 +19,16 @@ class FaceRenderer {
         return isDark(data) ? 1 : 0;
     }
 
-    //! Draws the parts that change rarely; the result is cached in a bitmap.
+    //! Draws the parts that change a few times a day at most.
     function drawBackground(dc as Dc, data as FaceData) as Void {
     }
 
-    //! Draws the time, date, weather and battery over the background.
-    function drawForeground(dc as Dc, data as FaceData) as Void {
+    //! Draws everything but the time over the background: date, weather and battery.
+    function drawInfo(dc as Dc, data as FaceData) as Void {
+    }
+
+    //! Draws the time, the only thing that changes every minute.
+    function drawTime(dc as Dc, data as FaceData) as Void {
     }
 
     //! True when this update uses the dark colours, from the appearance setting and the time of day.

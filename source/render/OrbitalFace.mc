@@ -23,6 +23,10 @@ class OrbitalFace extends FaceRenderer {
     protected var _hours as FontType;
     protected var _hoursTop as Number;
     protected var _hoursCap as Number;
+    //! The minutes' font: the hours' font on Orbital, the regular weight on Orbit.
+    protected var _minutes as FontType;
+    protected var _minutesTop as Number;
+    protected var _minutesCap as Number;
     protected var _textBold as FontType;
     protected var _text as FontType;
 
@@ -37,6 +41,9 @@ class OrbitalFace extends FaceRenderer {
             _hoursTop = Gen.OrTimeR_TOP;
             _hoursCap = Gen.OrTimeR_CAP;
         }
+        _minutes = _hours;
+        _minutesTop = _hoursTop;
+        _minutesCap = _hoursCap;
         _textBold = WatchUi.loadResource(Rez.Fonts.OrTextB) as FontType;
         _text = WatchUi.loadResource(Rez.Fonts.OrText) as FontType;
     }
@@ -53,7 +60,7 @@ class OrbitalFace extends FaceRenderer {
         }
     }
 
-    function drawForeground(dc as Dc, data as FaceData) as Void {
+    function drawInfo(dc as Dc, data as FaceData) as Void {
         var dark = isDark(data);
         var ink = color(dark, Palette.OR_INK);
         var fill = Draw.isLow(data.battery) ? Palette.lowBattery(dark) : color(dark, Palette.OR_FILL);
@@ -79,8 +86,7 @@ class OrbitalFace extends FaceRenderer {
                         data, ink, soft, Graphics.TEXT_JUSTIFY_CENTER, false);
         }
 
-        var bottom = drawTime(dc, data, ink, color(dark, Palette.OR_MINUTE));
-        drawColumn(dc, data, bottom, dark, ink, soft);
+        drawColumn(dc, data, timeBottom(), dark, ink, soft);
 
         // The weather detail sits opposite that slot. Feels-like has a slot of its own, so the
         // detail shows only UV or wind.
@@ -102,16 +108,26 @@ class OrbitalFace extends FaceRenderer {
     }
 
     //! Draws the stacked time, right-aligned so the column edge stays put: hours in ink, minutes
-    //! in the palette's minute colour. Returns the bottom of the minutes.
-    protected function drawTime(dc as Dc, data as FaceData, ink as Number, minute as Number) as Number {
+    //! in minuteColor.
+    function drawTime(dc as Dc, data as FaceData) as Void {
+        var dark = isDark(data);
         var right = Gen.OR_TIME_RIGHT;
         var top = Gen.OR_TIME_TOP;
-        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(color(dark, Palette.OR_INK), Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, right, top, _hours, _hoursTop, data.hours(), Graphics.TEXT_JUSTIFY_RIGHT);
-        var minutesY = top + _hoursCap + Gen.OR_TIME_GAP;
-        dc.setColor(minute, Graphics.COLOR_TRANSPARENT);
-        Draw.text(dc, right, minutesY, _hours, _hoursTop, data.minutes(), Graphics.TEXT_JUSTIFY_RIGHT);
-        return minutesY + _hoursCap;
+        dc.setColor(minuteColor(dark), Graphics.COLOR_TRANSPARENT);
+        Draw.text(dc, right, top + _hoursCap + Gen.OR_TIME_GAP, _minutes, _minutesTop, data.minutes(),
+                  Graphics.TEXT_JUSTIFY_RIGHT);
+    }
+
+    //! Colour of the minutes: the palette's minute colour, for the two-tone time.
+    protected function minuteColor(dark as Boolean) as Number {
+        return color(dark, Palette.OR_MINUTE);
+    }
+
+    //! Bottom of the minutes, which the column's weather lines up with.
+    protected function timeBottom() as Number {
+        return Gen.OR_TIME_TOP + _hoursCap + Gen.OR_TIME_GAP + _minutesCap;
     }
 
     //! Draws the divider and the column: weekday and date at the top, weather at the

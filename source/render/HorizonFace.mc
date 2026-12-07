@@ -88,7 +88,7 @@ class HorizonFace extends FaceRenderer {
         drawWeatherSky(dc, kind, dark, pal, ph, mist);
     }
 
-    function drawForeground(dc as Dc, data as FaceData) as Void {
+    function drawInfo(dc as Dc, data as FaceData) as Void {
         var dark = isDark(data);
         var ph = phase(data);
         var ink = Palette.horizonInk(dark, Palette.HZ_TEXT);
@@ -103,12 +103,16 @@ class HorizonFace extends FaceRenderer {
         }
         dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, center, Gen.HZ_DATE_Y, _text, Gen.HzText_TOP, dateText(data), Graphics.TEXT_JUSTIFY_CENTER);
-        Draw.text(dc, center + 1, Gen.HZ_TIME_Y, _time, _timeTop, data.hours() + ":" + data.minutes(),
-                  Graphics.TEXT_JUSTIFY_CENTER);
         Draw.weatherGroup(dc, center, Gen.HZ_WEATHER_Y, _text, Gen.HzText_TOP, Gen.HzText_CAP, data, ink, soft,
                           Palette.horizonInk(dark, Palette.HZ_ACCENT),
                           Palette.horizon(_settings.palette, dark, ph, Palette.HZ_SKY_B));
         drawBattery(dc, data, dark, ph);
+    }
+
+    function drawTime(dc as Dc, data as FaceData) as Void {
+        dc.setColor(Palette.horizonInk(isDark(data), Palette.HZ_TEXT), Graphics.COLOR_TRANSPARENT);
+        Draw.text(dc, Draw.CENTER + 1, Gen.HZ_TIME_Y, _time, _timeTop, data.hours() + ":" + data.minutes(),
+                  Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     //! The date line, "Tue 27 Apr".

@@ -9,26 +9,19 @@ class OrbitFace extends OrbitalFace {
     //! Space between the weekday's cap top and the date's (px).
     private const DATE_STEP = 19;
 
-    private var _minutes as FontType;
-    private var _minutesTop as Number;
-    private var _minutesCap as Number;
-
     function initialize(settings as Settings) {
         OrbitalFace.initialize(settings);
-        _minutes = WatchUi.loadResource(Rez.Fonts.OrTimeR) as FontType;
-        _minutesTop = Gen.OrTimeR_TOP;
-        _minutesCap = Gen.OrTimeR_CAP;
+        // With "Regular" time the hours already use this font.
+        if (settings.boldTime) {
+            _minutes = WatchUi.loadResource(Rez.Fonts.OrTimeR) as FontType;
+            _minutesTop = Gen.OrTimeR_TOP;
+            _minutesCap = Gen.OrTimeR_CAP;
+        }
     }
 
     //! Both lines in ink: Orbit contrasts the hours and minutes by weight, not colour.
-    protected function drawTime(dc as Dc, data as FaceData, ink as Number, minute as Number) as Number {
-        var right = Gen.OR_TIME_RIGHT;
-        var top = Gen.OR_TIME_TOP;
-        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
-        Draw.text(dc, right, top, _hours, _hoursTop, data.hours(), Graphics.TEXT_JUSTIFY_RIGHT);
-        var minutesY = top + _hoursCap + Gen.OR_TIME_GAP;
-        Draw.text(dc, right, minutesY, _minutes, _minutesTop, data.minutes(), Graphics.TEXT_JUSTIFY_RIGHT);
-        return minutesY + _minutesCap;
+    protected function minuteColor(dark as Boolean) as Number {
+        return color(dark, Palette.OR_INK);
     }
 
     protected function drawColumn(dc as Dc, data as FaceData, bottom as Number, dark as Boolean, ink as Number,

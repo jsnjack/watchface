@@ -44,19 +44,13 @@ class TerrainFace extends FaceRenderer {
         dc.drawBitmap(0, 0, map);
     }
 
-    function drawForeground(dc as Dc, data as FaceData) as Void {
+    function drawInfo(dc as Dc, data as FaceData) as Void {
         var dark = isDark(data);
         var ink = color(dark, Palette.TR_INK);
         var soft = color(dark, Palette.TR_SOFT);
         var paper = color(dark, Palette.TR_PAPER);
 
         drawBattery(dc, data.battery, dark, ink, paper);
-
-        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
-        var right = Gen.TR_TIME_RIGHT;
-        Draw.text(dc, right, Gen.TR_TIME_TOP, _time, _timeTop, data.hours(), Graphics.TEXT_JUSTIFY_RIGHT);
-        Draw.text(dc, right, Gen.TR_TIME_TOP + _timeCap + Gen.TR_TIME_GAP, _time, _timeTop, data.minutes(),
-                  Graphics.TEXT_JUSTIFY_RIGHT);
 
         // The weather detail is a third line in the date column; the rule spans the column.
         var detail = WeatherDetail.pick(_settings.detail, data, true);
@@ -75,6 +69,14 @@ class TerrainFace extends FaceRenderer {
 
         Draw.weatherGroup(dc, Draw.CENTER, Gen.TR_WEATHER_Y, _textBold, Gen.TrTextB_TOP, Gen.TrTextB_CAP, data, ink,
                           soft, color(dark, Palette.TR_ACCENT), paper);
+    }
+
+    function drawTime(dc as Dc, data as FaceData) as Void {
+        dc.setColor(color(isDark(data), Palette.TR_INK), Graphics.COLOR_TRANSPARENT);
+        var right = Gen.TR_TIME_RIGHT;
+        Draw.text(dc, right, Gen.TR_TIME_TOP, _time, _timeTop, data.hours(), Graphics.TEXT_JUSTIFY_RIGHT);
+        Draw.text(dc, right, Gen.TR_TIME_TOP + _timeCap + Gen.TR_TIME_GAP, _time, _timeTop, data.minutes(),
+                  Graphics.TEXT_JUSTIFY_RIGHT);
     }
 
     private function drawBattery(dc as Dc, pct as Number, dark as Boolean, ink as Number, paper as Number) as Void {

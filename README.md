@@ -88,11 +88,12 @@ the Horizon sky and the Auto appearance, come from the same location as the weat
 ## Battery use
 
 Atlas updates once a minute and draws no seconds. It runs no background tasks, uses
-no sensors or network, and reads only values the watch already keeps. Slow-changing
-parts, such as the Horizon landscape and the Terrain and Relief maps, are drawn once
-and reused.
-In the few seconds after a wrist turn, when the watch refreshes every second, the
-face reuses one finished image instead of drawing it again.
+no sensors or network, and reads only values the watch already keeps. Like Garmin's own
+faces, it redraws only what changed: everything but the time is kept as a finished
+image, so a normal minute costs one image copy and two numbers. The landscape, ring,
+date, weather and battery are drawn again only when they change, a few times an hour
+at most. In the few seconds after a wrist turn, when the watch refreshes every second,
+the face copies one finished image.
 
 ## Build from source
 
