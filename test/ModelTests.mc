@@ -59,6 +59,15 @@ function weatherKindPicksExpectedGlyphs(logger as Logger) as Boolean {
 }
 
 (:test)
+function sunDownSwitchesAtSunsetAndSunrise(logger as Logger) as Boolean {
+    var rise = 420;
+    var set = 1170;
+    return DayPhase.isSunDown(0, rise, set) && DayPhase.isSunDown(rise - 1, rise, set)
+        && !DayPhase.isSunDown(rise, rise, set) && !DayPhase.isSunDown(set - 1, rise, set)
+        && DayPhase.isSunDown(set, rise, set) && DayPhase.isSunDown(24 * 60 - 1, rise, set);
+}
+
+(:test)
 function dayPhaseFollowsSunriseAndSunset(logger as Logger) as Boolean {
     var rise = 420;
     var set = 1170;

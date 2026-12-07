@@ -45,7 +45,7 @@ every layer.
 | temperature, weather, weatherState | `Weather.getCurrentConditions()` | see below |
 | feelsLike, uvIndex, windKmh, windBearing | the same reading | rounded; wind converted from m/s; UV only where the API has it (API 5.1, which the FR255 has) |
 | battery | `System.getSystemStats().battery` | rounded, clamped to 0..100 |
-| phase | `DayPhase.at` with sunrise and sunset | sun times from `Weather.getSunrise/getSunset` at the observation location, looked up on a new day and when a new observation arrives; 07:00 and 19:30 when unknown |
+| phase, sunDown | `DayPhase.at` and `DayPhase.isSunDown` with sunrise and sunset | sun times from `Weather.getSunrise/getSunset` at the observation location, looked up on a new day and when a new observation arrives; 07:00 and 19:30 when unknown |
 
 Weather comes only from the watch's own cache, which the phone's Garmin Connect app
 fills. The face never asks for it, so it uses no network and no background process.
@@ -67,7 +67,10 @@ glyphs (clear, partly cloudy, cloudy, rain, snow, thunder, fog). A different wea
 source can replace `readWeather` without touching the renderers.
 
 The day phases are dawn (45 min before sunrise to 60 min after), day, dusk (60 min
-before sunset to 45 min after) and night. Appearance "Auto" means dark at night.
+before sunset to 45 min after) and night. Appearance "Auto" is dark from sunset to sunrise
+(`FaceData.sunDown`), so the face is already dark through the second half of dusk and
+the first half of dawn, when a white screen would dazzle. The phases still choose
+Horizon's sky colours and the moon in the weather icon.
 
 ### Weather detail
 

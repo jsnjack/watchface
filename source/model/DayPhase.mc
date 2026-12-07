@@ -19,6 +19,11 @@ module DayPhase {
     const DUSK_BEFORE = 60;
     const DUSK_AFTER = 45;
 
+    //! True from sunset until sunrise (minutes after midnight): when the Auto appearance is dark.
+    function isSunDown(minuteOfDay as Number, sunrise as Number, sunset as Number) as Boolean {
+        return minuteOfDay < sunrise || minuteOfDay >= sunset;
+    }
+
     //! Phase at minuteOfDay, given sunrise and sunset as minutes after midnight.
     function at(minuteOfDay as Number, sunrise as Number, sunset as Number) as Number {
         if (minuteOfDay >= sunrise - DAWN_BEFORE && minuteOfDay < sunrise + DAWN_AFTER) {

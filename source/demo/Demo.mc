@@ -102,6 +102,8 @@ module Demo {
         data.weatherState = s[12] as Number;
         data.battery = s[13] as Number;
         data.phase = s[14] as Number;
+        // The scenarios set no sun times; their night phase stands for the sun being down.
+        data.sunDown = data.phase == DayPhase.NIGHT;
         data.feelsLike = s[16] as Number or Null;
         data.uvIndex = s[17] as Number or Null;
         data.windKmh = s[18] as Number or Null;

@@ -31,6 +31,8 @@ class FaceData {
     var battery as Number = 0;
     //! A DayPhase value.
     var phase as Number = DayPhase.DAY;
+    //! True from sunset until sunrise; the Auto appearance is dark then.
+    var sunDown as Boolean = false;
 
     function initialize() {
     }

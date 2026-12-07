@@ -70,10 +70,13 @@ class DataSource {
             updateSunTimes(now, newDay);
         }
         var battery = batteryPercent(System.getSystemStats().battery);
-        var phase = DayPhase.at(clock.hour * 60 + clock.min, _sunrise, _sunset);
-        if (battery != data.battery || phase != data.phase) {
+        var minuteOfDay = clock.hour * 60 + clock.min;
+        var phase = DayPhase.at(minuteOfDay, _sunrise, _sunset);
+        var sunDown = DayPhase.isSunDown(minuteOfDay, _sunrise, _sunset);
+        if (battery != data.battery || phase != data.phase || sunDown != data.sunDown) {
             data.battery = battery;
             data.phase = phase;
+            data.sunDown = sunDown;
             changed = true;
         }
         return changed;

@@ -84,9 +84,9 @@ class Settings {
         dynamic = dyn instanceof Boolean ? dyn : true;
     }
 
-    //! True when the face should use its dark colours.
-    function isDark(isNight as Boolean) as Boolean {
-        return appearance == APPEARANCE_DARK || (appearance == APPEARANCE_AUTO && isNight);
+    //! True when the face should use its dark colours; sunDown is true between sunset and sunrise.
+    function isDark(sunDown as Boolean) as Boolean {
+        return appearance == APPEARANCE_DARK || (appearance == APPEARANCE_AUTO && sunDown);
     }
 
     //! Returns value when it is a Number in [0, count), otherwise fallback.

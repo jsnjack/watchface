@@ -31,9 +31,10 @@ class FaceRenderer {
     function drawTime(dc as Dc, data as FaceData) as Void {
     }
 
-    //! True when this update uses the dark colours, from the appearance setting and the time of day.
+    //! True when this update uses the dark colours, from the appearance setting and whether the
+    //! sun is down.
     protected function isDark(data as FaceData) as Boolean {
-        return _settings.isDark(data.isNight());
+        return _settings.isDark(data.sunDown);
     }
 
     //! Date in the "Tue 27 Apr" order.
