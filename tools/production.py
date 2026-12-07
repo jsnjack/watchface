@@ -16,27 +16,29 @@ LAYOUT = {
     "HZ_TIME_Y": 66,
     "HZ_WEATHER_Y": 138,
     "HZ_BATTERY_Y": 232,
-    # Orbital: stacked time right-aligned at TIME_RIGHT, column on the right
+    # Orbital: stacked time left-aligned at TIME_LEFT on the right, where a sleeve does not
+    # cover it; date and weather column on the left, right-aligned at COL_RIGHT
     "OR_RING_R": 121,
     "OR_RING_PEN": 7,
-    "OR_TIME_RIGHT": 150,
+    "OR_TIME_LEFT": 110,
     "OR_TIME_TOP": 62,
     "OR_TIME_GAP": 10,
-    "OR_DIVIDER_X": 160,
-    "OR_COL_X": 170,
+    "OR_DIVIDER_X": 99,
+    "OR_COL_RIGHT": 90,
     "OR_COL_TOP": 72,
     "OR_BATTERY_Y": 24,
     "OR_CELLS_BATTERY_Y": 226,
     # weather detail opposite the battery percentage: at the bottom, or at the top with cells
     "OR_DETAIL_Y": 212,
     "OR_CELLS_DETAIL_Y": 30,
-    # Terrain: battery top, stacked time, date beside the hours, weather bottom
+    # Terrain: battery top, stacked time on the right, date beside the hours on the left
+    # (right-aligned at DATE_RIGHT), weather bottom
     "TR_BATTERY_Y": 28,
-    "TR_TIME_RIGHT": 147,
+    "TR_TIME_LEFT": 113,
     "TR_TIME_TOP": 59,
     "TR_TIME_GAP": 7,
-    "TR_RULE_X": 152,
-    "TR_DATE_X": 158,
+    "TR_RULE_X": 107,
+    "TR_DATE_RIGHT": 102,
     "TR_DATE_Y": 72,
     "TR_DETAIL_Y": 112,  # weather detail, third line of the date column
     "TR_WEATHER_Y": 212,
@@ -46,9 +48,9 @@ LAYOUT = {
 # the widest strings each slot can hold, for every battery style.
 TERRAIN_ZONES = (
     (62, 22, 198, 44),  # battery: gauge, spot height or scale bar
-    (36, 57, 149, 127),  # hours (two tabular digits, bold or regular)
-    (36, 131, 149, 199),  # minutes
-    (151, 66, 236, 128),  # weekday, day month and the weather detail
+    (110, 57, 223, 127),  # hours (two tabular digits, bold or regular)
+    (110, 131, 223, 199),  # minutes
+    (23, 66, 108, 128),  # weekday, day month and the weather detail
     (78, 206, 182, 234),  # weather icon + temperature
 )
 

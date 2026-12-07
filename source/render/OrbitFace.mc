@@ -26,12 +26,12 @@ class OrbitFace extends OrbitalFace {
 
     protected function drawColumn(dc as Dc, data as FaceData, bottom as Number, dark as Boolean, ink as Number,
                                   soft as Number) as Void {
-        var x = Gen.OR_COL_X;
+        var x = Gen.OR_COL_RIGHT;
         dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
-        Draw.text(dc, x, Gen.OR_COL_TOP, _text, Gen.OrText_TOP, data.weekday.toUpper(), Graphics.TEXT_JUSTIFY_LEFT);
+        Draw.text(dc, x, Gen.OR_COL_TOP, _text, Gen.OrText_TOP, data.weekday.toUpper(), Graphics.TEXT_JUSTIFY_RIGHT);
         dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, x, Gen.OR_COL_TOP + DATE_STEP, _textBold, Gen.OrTextB_TOP,
-                  data.day.toString() + " " + data.month, Graphics.TEXT_JUSTIFY_LEFT);
+                  data.day.toString() + " " + data.month, Graphics.TEXT_JUSTIFY_RIGHT);
         drawWeather(dc, data, x, bottom - 6 - Gen.OrTextB_CAP, ink, soft, color(dark, Palette.OR_ACCENT),
                     paper(dark));
     }

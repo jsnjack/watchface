@@ -52,31 +52,33 @@ class TerrainFace extends FaceRenderer {
 
         drawBattery(dc, data.battery, dark, ink, paper);
 
-        // The weather detail is a third line in the date column; the rule spans the column.
+        // The date column sits left of the time, right-aligned against the rule. The weather detail
+        // is its third line; the rule spans the column.
         var detail = WeatherDetail.pick(_settings.detail, data, true);
         var columnBottom = detail != WeatherDetail.NONE ? Gen.TR_DETAIL_Y + Gen.TrLabel_CAP : Gen.TR_DATE_Y + 32;
         dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(Gen.TR_RULE_X, Gen.TR_DATE_Y - 2, 1, columnBottom - Gen.TR_DATE_Y + 2);
-        Draw.text(dc, Gen.TR_DATE_X, Gen.TR_DATE_Y, _label, Gen.TrLabel_TOP, data.weekday.toUpper(),
-                  Graphics.TEXT_JUSTIFY_LEFT);
+        Draw.text(dc, Gen.TR_DATE_RIGHT, Gen.TR_DATE_Y, _label, Gen.TrLabel_TOP, data.weekday.toUpper(),
+                  Graphics.TEXT_JUSTIFY_RIGHT);
         dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
-        Draw.text(dc, Gen.TR_DATE_X, Gen.TR_DATE_Y + 16, _textBold, Gen.TrTextB_TOP,
-                  data.day.toString() + " " + data.month, Graphics.TEXT_JUSTIFY_LEFT);
+        Draw.text(dc, Gen.TR_DATE_RIGHT, Gen.TR_DATE_Y + 16, _textBold, Gen.TrTextB_TOP,
+                  data.day.toString() + " " + data.month, Graphics.TEXT_JUSTIFY_RIGHT);
         if (detail != WeatherDetail.NONE) {
-            Draw.detail(dc, Gen.TR_DATE_X, Gen.TR_DETAIL_Y, _label, Gen.TrLabel_TOP, Gen.TrLabel_CAP, detail, data,
-                        ink, soft, Graphics.TEXT_JUSTIFY_LEFT, true);
+            Draw.detail(dc, Gen.TR_DATE_RIGHT, Gen.TR_DETAIL_Y, _label, Gen.TrLabel_TOP, Gen.TrLabel_CAP, detail,
+                        data, ink, soft, Graphics.TEXT_JUSTIFY_RIGHT, true);
         }
 
         Draw.weatherGroup(dc, Draw.CENTER, Gen.TR_WEATHER_Y, _textBold, Gen.TrTextB_TOP, Gen.TrTextB_CAP, data, ink,
                           soft, color(dark, Palette.TR_ACCENT), paper);
     }
 
+    //! Draws the stacked time on the right, where a sleeve does not cover it.
     function drawTime(dc as Dc, data as FaceData) as Void {
         dc.setColor(color(isDark(data), Palette.TR_INK), Graphics.COLOR_TRANSPARENT);
-        var right = Gen.TR_TIME_RIGHT;
-        Draw.text(dc, right, Gen.TR_TIME_TOP, _time, _timeTop, data.hours(), Graphics.TEXT_JUSTIFY_RIGHT);
-        Draw.text(dc, right, Gen.TR_TIME_TOP + _timeCap + Gen.TR_TIME_GAP, _time, _timeTop, data.minutes(),
-                  Graphics.TEXT_JUSTIFY_RIGHT);
+        var left = Gen.TR_TIME_LEFT;
+        Draw.text(dc, left, Gen.TR_TIME_TOP, _time, _timeTop, data.hours(), Graphics.TEXT_JUSTIFY_LEFT);
+        Draw.text(dc, left, Gen.TR_TIME_TOP + _timeCap + Gen.TR_TIME_GAP, _time, _timeTop, data.minutes(),
+                  Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     private function drawBattery(dc as Dc, pct as Number, dark as Boolean, ink as Number, paper as Number) as Void {

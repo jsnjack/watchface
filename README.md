@@ -18,14 +18,15 @@ the feels-like temperature, the UV index or the wind when it is worth knowing.
   The battery level sits on the nearest ridge.
 - **Line**: the same landscape drawn as thin ridge lines, with the sun as two rings.
   The front ridge is the battery gauge, filled up to the charge level.
-- **Orbital**: heavy hours above minutes in the palette's colour on the left, date and
-  weather on the right, and a battery ring around the edge of the screen. Above the time
+- **Orbital**: heavy hours above minutes in the palette's colour on the right, date and
+  weather on the left, and a battery ring around the edge of the screen. Above the time
   is the feels-like temperature, or the battery percentage once the battery is low.
 - **Orbit**: the same layout with hours and minutes in one colour but lighter minutes,
   the weekday above the date, and 60 ticks around the edge with a planet at the charge
   level.
 - **Terrain**: a topographic map whose contour lines stop short of the text, with the
-  battery at the top and the weather at the bottom.
+  time on the right, the date on the left, the battery at the top and the weather at the
+  bottom.
 - **Relief**: the same map coloured in height bands, from pale lowlands around the
   text to dark peaks, with a spot-height triangle for the battery.
 

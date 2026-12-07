@@ -100,8 +100,10 @@ by the top of its digits (`Draw.text` subtracts the font's `*_TOP`).
 - **Orbital** (`OrbitalFace`). The background is a flat colour, with a checkerboard
   for the palettes that use one; its key is only the dark mode. The battery indicator
   follows the bezel as an arc with a knob, 60 ticks, or 15 cells over 270°. The time is
-  stacked and right-aligned, hours in ink and minutes in the palette's minute colour
-  (`OR_MINUTE`), with a divider and a column for the date and weather. Two slots sit
+  stacked on the right, left-aligned, hours in ink and minutes in the palette's minute
+  colour (`OR_MINUTE`). A divider separates it from a column on the left for the date and
+  weather, right-aligned against the divider. The time sits on the right because a sleeve
+  covers the left of a watch worn on the left wrist, for example when cycling. Two slots sit
   inside the ring: at the top (at the bottom with the cells, which leave the top open)
   `slotContent` puts the feels-like temperature, or the battery percentage in the
   low-battery colour at 15% or less; the opposite slot holds the weather detail, picked
@@ -109,9 +111,11 @@ by the top of its digits (`Draw.text` subtracts the font's `*_TOP`).
 - **Terrain** (`TerrainFace`). The background is one of six pre-rendered contour maps
   (`Rez.Drawables.Terrain<Palette><Light|Dark>`); its key is only the dark mode. The
   contours were cleared around the text zones when `tools/assets.py` rendered them.
-  The battery is a gauge glyph, a spot-height triangle or a map scale bar. The weather
-  detail is a third line in the date column, in the capitals of the weekday label; its
-  text zone is part of the date column's zone, so the contours stay clear of it.
+  The time is stacked on the right, as on Orbital, and the date column is on the left,
+  right-aligned against a rule. The battery is a gauge glyph, a spot-height triangle or a
+  map scale bar. The weather detail is a third line in the date column, in the capitals
+  of the weekday label; its text zone is part of the date column's zone, so the contours
+  stay clear of it.
 
 Line, Orbit and Relief are subclasses of these three. They keep the parent's layout,
 fonts, weather and detail, and override only the protected hooks they change:

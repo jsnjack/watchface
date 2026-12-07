@@ -107,17 +107,17 @@ class OrbitalFace extends FaceRenderer {
         return data.weatherState != WEATHER_MISSING && data.feelsLike != null ? SLOT_FEELS : SLOT_NONE;
     }
 
-    //! Draws the stacked time, right-aligned so the column edge stays put: hours in ink, minutes
-    //! in minuteColor.
+    //! Draws the stacked time on the right, where a sleeve does not cover it, left-aligned so the
+    //! column edge stays put: hours in ink, minutes in minuteColor.
     function drawTime(dc as Dc, data as FaceData) as Void {
         var dark = isDark(data);
-        var right = Gen.OR_TIME_RIGHT;
+        var left = Gen.OR_TIME_LEFT;
         var top = Gen.OR_TIME_TOP;
         dc.setColor(color(dark, Palette.OR_INK), Graphics.COLOR_TRANSPARENT);
-        Draw.text(dc, right, top, _hours, _hoursTop, data.hours(), Graphics.TEXT_JUSTIFY_RIGHT);
+        Draw.text(dc, left, top, _hours, _hoursTop, data.hours(), Graphics.TEXT_JUSTIFY_LEFT);
         dc.setColor(minuteColor(dark), Graphics.COLOR_TRANSPARENT);
-        Draw.text(dc, right, top + _hoursCap + Gen.OR_TIME_GAP, _minutes, _minutesTop, data.minutes(),
-                  Graphics.TEXT_JUSTIFY_RIGHT);
+        Draw.text(dc, left, top + _hoursCap + Gen.OR_TIME_GAP, _minutes, _minutesTop, data.minutes(),
+                  Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     //! Colour of the minutes: the palette's minute colour, for the two-tone time.
@@ -130,18 +130,18 @@ class OrbitalFace extends FaceRenderer {
         return Gen.OR_TIME_TOP + _hoursCap + Gen.OR_TIME_GAP + _minutesCap;
     }
 
-    //! Draws the divider and the column: weekday and date at the top, weather at the
-    //! bottom, which is aligned with the bottom of the minutes.
+    //! Draws the divider and the column left of it, right-aligned at OR_COL_RIGHT: weekday and
+    //! date at the top, weather at the bottom, which is aligned with the bottom of the minutes.
     protected function drawColumn(dc as Dc, data as FaceData, bottom as Number, dark as Boolean, ink as Number,
                                   soft as Number) as Void {
         dc.setColor(color(dark, Palette.OR_RULE), Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(Gen.OR_DIVIDER_X, Gen.OR_COL_TOP - 2, 1, bottom - Gen.OR_COL_TOP - 4);
-        var x = Gen.OR_COL_X;
+        var x = Gen.OR_COL_RIGHT;
         dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
-        Draw.text(dc, x, Gen.OR_COL_TOP, _textBold, Gen.OrTextB_TOP, data.weekday, Graphics.TEXT_JUSTIFY_LEFT);
+        Draw.text(dc, x, Gen.OR_COL_TOP, _textBold, Gen.OrTextB_TOP, data.weekday, Graphics.TEXT_JUSTIFY_RIGHT);
         dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, x, Gen.OR_COL_TOP + 24, _text, Gen.OrText_TOP, data.month + " " + data.day.toString(),
-                  Graphics.TEXT_JUSTIFY_LEFT);
+                  Graphics.TEXT_JUSTIFY_RIGHT);
         drawWeather(dc, data, x, bottom - 6 - Gen.OrTextB_CAP, ink, soft, color(dark, Palette.OR_ACCENT),
                     paper(dark));
     }
@@ -209,18 +209,18 @@ class OrbitalFace extends FaceRenderer {
         dc.setAntiAlias(false);
     }
 
-    //! Weather icon above the temperature, left-aligned at x; tempY is the temperature's cap top.
+    //! Weather icon above the temperature, both right-aligned at x; tempY is the temperature's cap top.
     protected function drawWeather(dc as Dc, data as FaceData, x as Number, tempY as Number, ink as Number,
                                  soft as Number, accent as Number, bg as Number) as Void {
         var stale = data.weatherState == WEATHER_STALE;
         var textColor = stale ? soft : ink;
         if (data.weather != WeatherKind.NONE && data.temperature != null) {
-            Draw.weatherIcon(dc, x + 11.0, tempY - 18.0, 22.0, data.weather, textColor, stale ? soft : accent, bg,
+            Draw.weatherIcon(dc, x - 11.0, tempY - 18.0, 22.0, data.weather, textColor, stale ? soft : accent, bg,
                              data.isNight());
         }
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, x, tempY, _textBold, Gen.OrTextB_TOP, Draw.temperature(data.temperature),
-                  Graphics.TEXT_JUSTIFY_LEFT);
+                  Graphics.TEXT_JUSTIFY_RIGHT);
     }
 
     // ---------------------------------------------------------------- helpers

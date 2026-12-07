@@ -72,8 +72,9 @@ module Draw {
 
     //! Draws the weather detail kind (a WeatherDetail value other than NONE) with its cap top
     //! at capY: a soft label and an ink value ("Feels −4°", "UV 7"), or for wind an arrow and
-    //! speed in ink and the unit in soft. justify is TEXT_JUSTIFY_LEFT (x is the left edge) or
-    //! TEXT_JUSTIFY_CENTER. upper draws the labels in capitals. A stale reading is all soft.
+    //! speed in ink and the unit in soft. justify is TEXT_JUSTIFY_LEFT (x is the left edge),
+    //! TEXT_JUSTIFY_RIGHT (x is the right edge) or TEXT_JUSTIFY_CENTER. upper draws the labels in
+    //! capitals. A stale reading is all soft.
     function detail(dc as Dc, x as Number, capY as Number, font as FontType, top as Number, cap as Number,
                     kind as Number, data as FaceData, ink as Number, soft as Number, justify as Number,
                     upper as Boolean) as Void {
@@ -103,9 +104,12 @@ module Draw {
         var prefixWidth = prefix.length() > 0 ? dc.getTextWidthInPixels(prefix, font) + space : 0;
         var valueWidth = dc.getTextWidthInPixels(value, font);
         var suffixWidth = suffix.length() > 0 ? space + dc.getTextWidthInPixels(suffix, font) : 0;
+        var width = arrowWidth + prefixWidth + valueWidth + suffixWidth;
         var left = x;
         if (justify == Graphics.TEXT_JUSTIFY_CENTER) {
-            left = x - (arrowWidth + prefixWidth + valueWidth + suffixWidth) / 2;
+            left = x - width / 2;
+        } else if (justify == Graphics.TEXT_JUSTIFY_RIGHT) {
+            left = x - width;
         }
         if (arrow) {
             dc.setColor(valueColor, Graphics.COLOR_TRANSPARENT);
