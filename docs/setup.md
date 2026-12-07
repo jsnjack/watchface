@@ -120,15 +120,18 @@ Check: `ls ~/.Garmin/ConnectIQ/Sdks/$V/bin/monkeyc ~/.Garmin/ConnectIQ/Sdks/$V/b
 
 ### 3. The key and the device files from pc-system
 
-Apply only the files the build needs:
+Unpack the device files, then apply the key:
 
 ```bash
 cd ~/workspace/pc-system && git pull
-./pcs apply --yes $(cd home && find .Garmin -type f) workspace/watchface/developer_key
+tar -C ~ -xzf garmin/connectiq-fr255.tar.gz
+./pcs apply --yes workspace/watchface/developer_key
 ```
 
-That writes the fr255 device files and fonts into `~/.Garmin/ConnectIQ`
-(156 files) and the key, decrypted, with mode 600. gpg asks for the
+The archive holds the fr255 device files and the Latin fonts the simulator
+draws with (91 files) and unpacks them into `~/.Garmin/ConnectIQ`. Garmin's
+Chinese, Japanese and Korean fonts are left out, because the faces show no
+such text. `pcs apply` writes the key, decrypted, with mode 600. gpg asks for the
 pc-system passphrase in a desktop window; a person types it. `pcs` backs up
 any file it replaces under `~/.pcs-backups`, and it sets this checkout's
 folder to mode 700 because it holds the key.
@@ -202,10 +205,10 @@ the gpg passphrase to the person.
 | Message | Cause | Fix |
 |---------|-------|-----|
 | `Connect IQ SDK 8.4.0 not found under ~/.Garmin/ConnectIQ/Sdks` | no SDK, or another version | step 2 |
-| `The fr255 device files are missing from ~/.Garmin/ConnectIQ/Devices` | pc-system not applied | step 3 |
+| `The fr255 device files are missing from ~/.Garmin/ConnectIQ/Devices` | the archive from pc-system is not unpacked | step 3 |
 | `sim-shot: SDK not found; set CIQ_SDK` | an SDK is installed, but not 8.4.0 | step 2 |
 | `developer_key is missing` | key not applied | step 3, or `make KEY=/path/to/developer_key` |
-| `pcs: '…' is not a managed target or skill` | pc-system is older than 2026-12-07 | `git pull` in pc-system |
+| `pcs: '…' is not a managed target or skill`, or no `garmin/connectiq-fr255.tar.gz` | pc-system is older than 2026-12-07 | `git pull` in pc-system |
 | `pcs apply` reports a gpg error for the key | wrong passphrase, or the prompt was closed | run step 3 again and type the pc-system passphrase |
 | `monkeyc needs Java` | no Java | step 1 |
 | `The asset tools need Python 3 with NumPy and Pillow built with libraqm` | a Python package or libraqm missing | step 1 |
