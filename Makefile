@@ -6,7 +6,9 @@ SHELL       := /bin/bash
 
 DEVICE   := fr255
 KEY      := developer_key
-SDK      ?= $(lastword $(sort $(wildcard $(HOME)/.Garmin/ConnectIQ/Sdks/connectiq-sdk-lin-*)))
+# The simulator image and sim-shot.sh accept only SDK 8.4.0, so the build uses
+# the same version; SDK=/path/to/connectiq-sdk chooses another (docs/setup.md).
+SDK      ?= $(lastword $(sort $(wildcard $(HOME)/.Garmin/ConnectIQ/Sdks/connectiq-sdk-lin-8.4.0-*)))
 MONKEYC  := $(SDK)/bin/monkeyc
 # -l 3: strict type checking; -w: print compiler warnings, which `make lint` turns into failures.
 MCFLAGS  := -d $(DEVICE) -y $(KEY) -l 3 -w
@@ -106,9 +108,12 @@ standards:
 
 need-sdk:
 	@if [ ! -x "$(MONKEYC)" ]; then \
-	  echo "Connect IQ SDK not found under ~/.Garmin/ConnectIQ/Sdks. Install it with the SDK Manager:"; \
-	  echo "  https://developer.garmin.com/connect-iq/sdk/  (then download the fr255 device in the manager)"; \
+	  echo "Connect IQ SDK 8.4.0 not found under ~/.Garmin/ConnectIQ/Sdks. Download it as docs/setup.md describes,"; \
 	  echo "or set SDK=/path/to/connectiq-sdk"; \
+	  exit 1; \
+	fi
+	@if [ ! -f "$(HOME)/.Garmin/ConnectIQ/Devices/$(DEVICE)/compiler.json" ]; then \
+	  echo "The $(DEVICE) device files are missing from ~/.Garmin/ConnectIQ/Devices. Apply them from pc-system (docs/setup.md)."; \
 	  exit 1; \
 	fi
 	@command -v java >/dev/null || { echo "monkeyc needs Java. Install it with: sudo dnf install java-21-openjdk"; exit 1; }
