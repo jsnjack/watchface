@@ -97,6 +97,18 @@ function weatherChangeComparesEveryValue(logger as Logger) as Boolean {
 }
 
 (:test)
+function weatherIsReadEveryFiveMinutesOrUntilUsable(logger as Logger) as Boolean {
+    var last = 1000;
+    var step = DataSource.WEATHER_READ_MINUTES;
+    return DataSource.readsWeather(null, last, false)
+        && !DataSource.readsWeather(last, last + 1, true)
+        && !DataSource.readsWeather(last, last + step - 1, true)
+        && DataSource.readsWeather(last, last + step, true)
+        && DataSource.readsWeather(last, last - 1, true)
+        && DataSource.readsWeather(last, last + 1, false);
+}
+
+(:test)
 function readReportsChangesOnlyOnce(logger as Logger) as Boolean {
     var source = new DataSource();
     var data = new FaceData();

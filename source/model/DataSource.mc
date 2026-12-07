@@ -10,6 +10,8 @@ import Toybox.Weather;
 class DataSource {
     //! The watch's weather is read this often (minutes); its age is checked every minute.
     //! Garmin Connect refreshes it far less often, so reading it every minute gains nothing.
+    //! Without a usable reading (none, or one without a temperature) it is read every minute,
+    //! so the weather appears within a minute once the watch has it, as after an install.
     static const WEATHER_READ_MINUTES = 5;
     //! Metres per second to kilometres per hour.
     static const KMH_PER_MS = 3.6;
@@ -38,8 +40,8 @@ class DataSource {
     //! Fills data with the current state at clock, the time Feed has just read. Returns true
     //! when anything but the time changed, so the view draws the date, weather and battery
     //! again only then. Every minute this costs a battery read and a few comparisons; the date
-    //! is read once a day, the weather cache every WEATHER_READ_MINUTES, and the sun times on
-    //! a new day or a new weather observation.
+    //! is read once a day, the weather cache every WEATHER_READ_MINUTES (every minute while it
+    //! has no usable reading), and the sun times on a new day or a new weather observation.
     function read(data as FaceData, clock as ClockTime) as Boolean {
         data.hour = clock.hour;
         data.minute = clock.min;
@@ -53,8 +55,9 @@ class DataSource {
             changed = true;
         }
         var nowMinute = now.value() / 60;
-        var last = _conditionsMinute;
-        var newReading = last == null || nowMinute - last >= WEATHER_READ_MINUTES || nowMinute < last;
+        var conditions = _conditions;
+        var usable = conditions != null && conditions.temperature != null;
+        var newReading = readsWeather(_conditionsMinute, nowMinute, usable);
         if (newReading) {
             _conditions = (Toybox has :Weather) ? Weather.getCurrentConditions() : null;
             _conditionsMinute = nowMinute;
@@ -157,6 +160,14 @@ class DataSource {
     private static function weatherValues(data as FaceData) as Array<Number or Null> {
         return [data.temperature, data.weather, data.weatherState, data.feelsLike, data.uvIndex, data.windKmh,
                 data.windBearing];
+    }
+
+    //! True when the weather cache must be read at nowMinute (minutes since the epoch): on the
+    //! first read, WEATHER_READ_MINUTES after the last one (lastMinute) or when the clock went
+    //! back, and every minute while the last reading is not usable.
+    static function readsWeather(lastMinute as Number or Null, nowMinute as Number, usable as Boolean) as Boolean {
+        return lastMinute == null || !usable || nowMinute - lastMinute >= WEATHER_READ_MINUTES
+            || nowMinute < lastMinute;
     }
 
     //! True when two equally long lists of values differ anywhere.

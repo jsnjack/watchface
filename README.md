@@ -80,9 +80,9 @@ the charge.
 ## Weather
 
 The weather is the watch's own: Garmin Connect on the phone keeps it current, and the
-face reads the latest reading every 5 minutes. The feels-like temperature, UV index
-and wind come from the same reading. The face makes no network requests and needs no
-permissions. A reading older than 2 hours is shown in a muted colour; one
+face reads the latest reading every 5 minutes, or every minute until it has one. The
+feels-like temperature, UV index and wind come from the same reading. The face makes no
+network requests and needs no permissions. A reading older than 2 hours is shown in a muted colour; one
 older than 6 hours, or none at all, is shown as "--°". Sunrise and sunset, used for
 the Horizon sky and the Auto appearance, come from the same location as the weather.
 

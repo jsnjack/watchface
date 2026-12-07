@@ -50,8 +50,11 @@ every layer.
 Weather comes only from the watch's own cache, which the phone's Garmin Connect app
 fills. The face never asks for it, so it uses no network and no background process.
 `DataSource` reads that cache every 5 minutes (`WEATHER_READ_MINUTES`) and keeps the
-reading; its age is checked every minute. The weather fields count as changed only when
-a reading or its age changes what they hold. The reading's age decides how it is drawn:
+reading; its age is checked every minute. Until it has a usable reading (none yet, or one
+without a temperature, as right after an install or a restart), it reads the cache every
+minute instead, so the weather appears within a minute once the watch has it. The
+weather fields count as changed only when a reading or its age changes what they hold.
+The reading's age decides how it is drawn:
 
 | Age | `weatherState` | Drawn as |
 |-----|----------------|----------|
@@ -152,7 +155,8 @@ The face does no more between minutes than Garmin's own faces:
   watch already keeps: the clock, the battery level and the weather cache.
 - A minute asleep costs a clock and battery read, a few comparisons, one bitmap copy and
   the time's two numbers. The date is read once a day, the weather cache every 5
-  minutes, and the sun times on a new day or a new observation.
+  minutes (every minute while there is no reading), and the sun times on a new day or a
+  new observation.
 - The information layer is redrawn only when the date, weather, battery level or day
   phase changes, a few times an hour at most; the background a few times a day on
   Horizon and Line, and only on a light/dark switch on Orbital and Terrain.
