@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import assets
 import production as P
-from mip import is_palette
+from mip import contrast, is_palette
 
 
 def all_colours():
@@ -83,6 +83,41 @@ class RidgeTest(unittest.TestCase):
 def packed_pixels(path):
     img = np.asarray(Image.open(path).convert("RGB")).astype(np.int32)
     return img[..., 0] << 16 | img[..., 1] << 8 | img[..., 2]
+
+
+def text_pairs():
+    """(where, minimum ratio, text colour, background colours) for the text every palette draws.
+
+    The time and main text (ink) need 4.5:1 on the watch; secondary text (dates, labels, minutes)
+    3:1. Lines and contours that are faint on purpose are not text and are not listed.
+    """
+    for name, modes in P.HORIZON.items():
+        for m, phases in enumerate(modes):
+            text, soft, battery = P.HORIZON_INK[m][:3]
+            for phase, colours in phases.items():
+                sky = tuple(colours[:2])
+                yield f"Horizon {name} mode {m} phase {phase} text", 4.5, text, sky
+                yield f"Horizon {name} mode {m} phase {phase} soft", 3.0, soft, sky
+                yield f"Horizon {name} mode {m} phase {phase} battery", 3.0, battery, (colours[6],)
+    for name, modes in P.ORBITAL.items():
+        for m, pal in enumerate(modes):
+            bg = tuple(c for c in pal[:2] if c != P.NONE)
+            yield f"Orbital {name} mode {m} ink", 4.5, pal[2], bg
+            yield f"Orbital {name} mode {m} soft", 3.0, pal[3], bg
+            yield f"Orbital {name} mode {m} minute", 3.0, pal[9], bg
+    for name, modes in P.TERRAIN.items():
+        for m, pal in enumerate(modes):
+            band0 = tuple(c for c in P.RELIEF[name][m][0][0] if c != P.NONE)
+            for face, bg in (("Terrain", tuple(pal[:2])), ("Relief", band0)):
+                yield f"{face} {name} mode {m} ink", 4.5, pal[5], bg
+                yield f"{face} {name} mode {m} soft", 3.0, pal[6], bg
+
+
+class WatchContrastTest(unittest.TestCase):
+    def test_text_stands_out_on_the_watch(self):
+        for where, minimum, fg, bg in text_pairs():
+            with self.subTest(where):
+                self.assertGreaterEqual(contrast(fg, bg), minimum, f"{fg:06X} on {[f'{c:06X}' for c in bg]}")
 
 
 class TerrainBackgroundTest(unittest.TestCase):

@@ -19,6 +19,14 @@ The designs follow from that:
   lines inside a clip rectangle (`Draw.checker`); the Python canvas does the same.
 - Text sits on flat colour, never on a pattern of strongly different colours, and the
   time always uses the highest-contrast pair in the palette.
+- The in-between levels look much paler on the watch than on a monitor or in the
+  simulator. On the FR255, `AAAAAA` looks lighter than a 50% black and white
+  checkerboard (checked on the watch outdoors on 2026-12-07), so each level acts as a
+  linear share of full reflectance: 0, 1/3, 2/3 and 1. A colour with `55` or `AA`
+  channels is paler than it looks on screen, and orange or green text on white is
+  never dark. Under that model, the time and main text need 4.5:1 against their
+  background and secondary text (dates, labels, minutes) 3:1. `mip.contrast`
+  computes it, and `tools/test_assets.py` checks every palette.
 - No seconds, animation or glow effects, so the face redraws once a minute.
 
 ## Concepts
@@ -51,8 +59,8 @@ lines are the spline points from `tools/design/horizon.py`, exported to `Gen.RID
 |------|----------|-------|
 | Horizon | Fuji, Coast, Ink | each has light and dark colours for dawn, day, dusk and night; text colours are shared |
 | Line | Horizon's | the sky from Horizon; three line colours (far, mid, near) per palette and mode, so lines stay visible on a dark sky |
-| Orbital, Orbit | Lavender, Peach, Ocean, Graphite | muted ring colours on white; Peach lays an apricot checkerboard over it; each has a minute colour for Orbital's two-tone time (violet, deep red, blue, orange); Orbit defaults to Graphite |
-| Terrain | Sage, Forest, Sand | cream or sage paper, dark green ink; three contour tones and index lines |
+| Orbital, Orbit | Lavender, Peach, Ocean, Graphite | muted ring colours on white; Peach lays an apricot checkerboard over it; each has a minute colour for Orbital's two-tone time (violet, deep red, pure blue, deep red); Orbit defaults to Graphite |
+| Terrain | Sage, Forest, Sand | cream or sage paper; black ink with dark green labels on Sage and Forest, dark brown ink with rust labels on Sand; three contour tones and index lines |
 | Relief | Terrain's | seven height bands from paper to the darkest ink, flat or checkerboard, and one contour colour |
 
 The low-battery colour (15% and below) is red in light mode and orange in dark mode.

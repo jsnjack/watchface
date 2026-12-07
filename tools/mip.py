@@ -37,6 +37,25 @@ def is_palette(color: int) -> bool:
     return all(((color >> s) & 255) in (0, 0x55, 0xAA, 0xFF) for s in (16, 8, 0))
 
 
+def luminance(color: int) -> float:
+    """Relative luminance of a palette colour as the watch shows it.
+
+    The screen reflects ambient light, and its in-between levels are much lighter than the
+    same values on a monitor: on the FR255, AAAAAA looks lighter than a 50% black and white
+    checkerboard (checked on the watch outdoors, 2026-12-07). So each level counts as a
+    linear share of full reflectance (0, 1/3, 2/3, 1), not as an sRGB value.
+    """
+    r, g, b = (((color >> s) & 255) / 255 for s in (16, 8, 0))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(fg: int, background: tuple[int, ...]) -> float:
+    """WCAG contrast ratio of fg on the watch against a flat colour or a checkerboard of several."""
+    a = luminance(fg)
+    b = sum(luminance(c) for c in background) / len(background)
+    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+
+
 def rgb(color: int) -> np.ndarray:
     return np.array([(color >> 16) & 255, (color >> 8) & 255, color & 255], dtype=np.float32)
 
