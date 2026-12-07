@@ -99,8 +99,8 @@ the face copies one finished image.
 
 You need:
 
-- the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) 8.x with the
-  Forerunner 255 device files, installed with the SDK Manager into `~/.Garmin`, and Java;
+- the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) 8.4.0 with the
+  Forerunner 255 device files in `~/.Garmin/ConnectIQ`, and Java;
 - Python 3 with NumPy and Pillow (built with libraqm) for the asset tools, and `ruff`;
 - Podman for the simulator, which runs headless in a container;
 - a signing key named `developer_key` in the project folder. `make` prints the
@@ -112,7 +112,9 @@ make check        # format, type check, build, all tests and lint
 make screenshots  # simulator screenshots into design/gallery, then the gallery
 ```
 
-Each missing tool makes `make` stop with the command that installs it. See
+Each missing tool makes `make` stop with the command that installs it. To set up
+a new machine step by step, including the files to copy from an existing one,
+follow [docs/setup.md](docs/setup.md). See
 [AGENTS.md](AGENTS.md) for how the project is laid out, and `docs/` for the rendering,
 design and simulator details.
 

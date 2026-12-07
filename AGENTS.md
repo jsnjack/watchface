@@ -112,6 +112,7 @@ There is no Monkey C formatter in the SDK; match the surrounding style by hand
 
 | Read this | Before working on |
 |-----------|-------------------|
+| [docs/setup.md](docs/setup.md) | setting up a new machine, or a build or simulator that fails before any code runs |
 | [docs/rendering.md](docs/rendering.md) | the data flow, a face's drawing code, memory, adding a palette or setting |
 | [docs/design.md](docs/design.md) | colours, typography, the concepts, the Python design renders and gallery |
 | [docs/simulator.md](docs/simulator.md) | the headless simulator, unit tests in it, screenshots |
