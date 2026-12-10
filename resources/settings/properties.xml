@@ -1,6 +1,6 @@
 <properties>
     <property id="face" type="number">0</property>
-    <property id="appearance" type="number">0</property>
+    <property id="appearance" type="number">2</property>
     <property id="timeWeight" type="number">0</property>
     <property id="dynamic" type="boolean">true</property>
     <property id="weatherDetail" type="number">0</property>

@@ -56,7 +56,7 @@ module SettingKeys {
 //! The user's choices, read from application properties.
 class Settings {
     var face as Number = FACE_HORIZON;
-    var appearance as Number = APPEARANCE_LIGHT;
+    var appearance as Number = APPEARANCE_AUTO;
     //! Palette and battery style of the selected face.
     var palette as Number = 0;
     var batteryStyle as Number = 0;
@@ -73,7 +73,7 @@ class Settings {
     function load() as Void {
         face = choice(Properties.getValue(SettingKeys.FACE), SettingKeys.FACE_COUNT, FACE_HORIZON);
         appearance = choice(Properties.getValue(SettingKeys.APPEARANCE), SettingKeys.APPEARANCE_COUNT,
-                            APPEARANCE_LIGHT);
+                            APPEARANCE_AUTO);
         palette = choice(Properties.getValue(SettingKeys.PALETTE[face] as String),
                          SettingKeys.paletteCount(face), SettingKeys.DEFAULT_PALETTE[face] as Number);
         batteryStyle = choice(Properties.getValue(SettingKeys.BATTERY[face] as String),

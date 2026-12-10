@@ -57,7 +57,7 @@ settings are on the watch: in the **Watch Face** list, select Atlas and choose
 |---------|---------|---------|
 | Watch face | Horizon, Line, Orbital, Orbit, Terrain, Relief | Horizon |
 | Colour palette | Horizon and Line: Fuji, Coast, Ink. Orbital and Orbit: Lavender, Peach, Ocean, Graphite. Terrain and Relief: Sage, Forest, Sand | the first; Graphite on Orbit |
-| Appearance | Light, Dark, Auto (dark between sunset and sunrise) | Light |
+| Appearance | Light, Dark, Auto (light from sunrise, dark from sunset) | Auto |
 | Time weight | Bold, Regular | Bold |
 | Battery indicator | Horizon and Line: on the ridge, ridge trail, percentage only. Orbital and Orbit: arc, ticks, cells. Terrain and Relief: gauge, spot height, scale bar | the first; on Line, Orbit and Relief the second (trail, ticks, spot height) |
 | Weather detail | When notable, Feels like, UV index, Wind, Off | When notable |
