@@ -5,6 +5,7 @@ import Toybox.Lang;
 module Gen {
     // Layout (y = top of digits or caps)
     const HZ_DETAIL_Y = 24;
+    const HZ_DETAIL_W = 142;
     const HZ_DATE_Y = 44;
     const HZ_TIME_Y = 66;
     const HZ_WEATHER_Y = 138;
@@ -21,6 +22,7 @@ module Gen {
     const OR_CELLS_BATTERY_Y = 226;
     const OR_DETAIL_Y = 212;
     const OR_CELLS_DETAIL_Y = 30;
+    const OR_DETAIL_W = 114;
     const TR_BATTERY_Y = 28;
     const TR_TIME_LEFT = 113;
     const TR_TIME_TOP = 59;
@@ -29,6 +31,7 @@ module Gen {
     const TR_DATE_RIGHT = 102;
     const TR_DATE_Y = 72;
     const TR_DETAIL_Y = 112;
+    const TR_DETAIL_STEP = 14;
     const TR_WEATHER_Y = 212;
 
     // Font metrics: TOP = rows above the cap/digit top in the line box, CAP = digit height
