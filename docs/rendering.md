@@ -72,21 +72,27 @@ before sunset to 45 min after) and night. Appearance "Auto" is dark from sunset 
 the first half of dawn, when a white screen would dazzle. The phases still choose
 Horizon's sky colours and the moon in the weather icon.
 
-### Weather detail
+### Weather details
 
-Each face has one slot for a weather detail: the feels-like temperature, the UV index,
-or the wind speed with an arrow pointing where the wind blows to.
-`WeatherDetail.pick(setting, data, withFeels)` decides what goes in it (`withFeels` is
-false on Orbital and Orbit, which show the feels-like temperature in a slot of their own):
+Each face can show three weather details: the UV index, the wind speed with an arrow
+pointing where the wind blows to, and the feels-like temperature.
+`WeatherDetail.pick(setting, data, withFeels)` returns the ones to draw, in that order
+(`withFeels` is false on Orbital and Orbit while they show the feels-like temperature
+in a slot of their own):
 
-| Setting | Slot shows |
-|---------|------------|
-| When notable (default) | from a fresh reading only, the value furthest above its threshold relative to the threshold: UV 6 or more, wind 30 km/h or more, or a feels-like temperature 3° or more from the measured one. Ties go to UV, then wind. Empty when nothing is notable. |
+| Setting | Details drawn |
+|---------|---------------|
+| When notable (default) | from a fresh reading only, every value at or over its threshold: UV 3 or more (WHO "moderate", where sun protection is advised), wind 20 km/h or more (Beaufort 4, hard work on a bike), and a feels-like temperature 3° or more from the measured one. None when nothing is notable. |
 | Feels like, UV index, Wind | that value whenever the reading has it, muted when the reading is stale |
 | Off | nothing |
 
-`Draw.detail` draws the label or unit in the face's soft colour and the value in ink:
-"Feels −4°", "UV 7", or an arrow, "38" and "km/h".
+`Draw.details` draws them on one line no wider than the face allows (`Gen.HZ_DETAIL_W`,
+`Gen.OR_DETAIL_W`). While the line is too wide, the first detail gives way
+(`WeatherDetail.dropped`): on Horizon, all three need about 180 px of 142, so UV gives
+way to the wind and the feels-like temperature. Terrain draws one line per detail, so
+nothing gives way there. Each detail has its label or unit in the face's soft colour
+and its value in ink: "Feels −4°", "UV 7", or an arrow, "38" and "km/h". A wind that
+shares its line leaves out "km/h".
 
 ## Faces (`source/render`)
 
@@ -101,8 +107,8 @@ by the top of its digits (`Draw.text` subtracts the font's `*_TOP`).
   (cloud bands, rain hatching, fog). With "Dynamic sky" off, the colours stay on the
   day phase, and no stars or weather are drawn in the sky. The battery sits on the near
   ridge as a glyph and percentage, as a trail along `RIDGE_3` filled to the charge
-  level, or as the percentage alone. The weather detail is a small line above the date,
-  because the sun and moon flank the weather row and leave no room beside it.
+  level, or as the percentage alone. The weather details share a small line above the
+  date, because the sun and moon flank the weather row and leave no room beside it.
 - **Orbital** (`OrbitalFace`). The background is a flat colour, with a checkerboard
   for the palettes that use one; its key is only the dark mode. The battery indicator
   follows the bezel as an arc with a knob, 60 ticks, or 15 cells over 270°. The time is
@@ -112,16 +118,18 @@ by the top of its digits (`Draw.text` subtracts the font's `*_TOP`).
   covers the left of a watch worn on the left wrist, for example when cycling. Two slots sit
   inside the ring: at the top (at the bottom with the cells, which leave the top open)
   `slotContent` puts the feels-like temperature, or the battery percentage in the
-  low-battery colour at 15% or less; the opposite slot holds the weather detail, picked
-  with `withFeels` false so that it never repeats the feels-like temperature.
+  low-battery colour at 15% or less; the opposite slot holds the weather details, picked
+  with `withFeels` false while the first slot shows the feels-like temperature, so that
+  they never repeat it. `OR_DETAIL_W` keeps that line inside the long ticks and the
+  knob, which reach in to radius 112.
 - **Terrain** (`TerrainFace`). The background is one of six pre-rendered contour maps
   (`Rez.Drawables.Terrain<Palette><Light|Dark>`); its key is only the dark mode. The
   contours were cleared around the text zones when `tools/assets.py` rendered them.
   The time is stacked on the right, as on Orbital, and the date column is on the left,
   right-aligned against a rule. The battery is a gauge glyph, a spot-height triangle or a
-  map scale bar. The weather detail is a third line in the date column, in the capitals
-  of the weekday label; its text zone is part of the date column's zone, so the contours
-  stay clear of it.
+  map scale bar. The weather details follow the date in the date column, one line each
+  (`TR_DETAIL_STEP` apart), in the capitals of the weekday label; their text zone is part
+  of the date column's zone, which holds all three, so the contours stay clear of them.
 
 Line, Orbit and Relief are subclasses of these three. They keep the parent's layout,
 fonts, weather and detail, and override only the protected hooks they change:

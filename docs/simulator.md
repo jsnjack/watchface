@@ -28,7 +28,7 @@ container has no network.
 `make test-sim` builds `bin/AtlasTest.prg` with `monkeyc -t` and runs it. The tests
 are the `(:test)` functions in `test/`: weather mapping, day phases, weather ageing,
 battery rounding, settings validation, sibling faces' settings, palette decoding, ridge
-limits, Orbital geometry, text formatting and the weather detail. A run takes about 15 seconds.
+limits, Orbital geometry, text formatting and the weather details. A run takes about 15 seconds.
 
 ## Screenshots
 

@@ -73,11 +73,12 @@ The low-battery colour (15% and below) is red in light mode and orange in dark m
 | Orbital, Orbit | Sora | weight 800, or 400 with "Regular"; 64 px; Orbit's minutes always 400 | weight 730 at 16 px; weight 600 at 13 px |
 | Terrain, Relief | Space Grotesk | weight 700, or 480 with "Regular"; 66 px | weight 760 at 16 px; weight 720 at 10 px for labels |
 
-The weather detail (feels like, UV index or wind) uses each face's small text style,
-with the label or unit in the soft colour and the value in ink. It goes where the face
-has room without moving anything: above the date on Horizon, whose sun and moon flank
-the weather row; inside Orbital's ring below the time, opposite the feels-like slot;
-and under the date on Terrain, in the weekday's capitals.
+The weather details (UV index, wind, feels like) use each face's small text style,
+with the label or unit in the soft colour and the value in ink. They go where the face
+has room without moving anything: on one line above the date on Horizon, whose sun and
+moon flank the weather row; on one line inside Orbital's ring below the time, opposite
+the feels-like slot; and one per line under the date on Terrain, in the weekday's
+capitals.
 
 `tools/fontgen.py` turns the variable TTFs in `tools/fonts/src` into BMFont bitmap fonts:
 

@@ -5,10 +5,10 @@ import Toybox.WatchUi;
 
 //! Orbital: stacked hours and minutes in two colours, date and weather in a column, and a
 //! battery indicator that follows the bezel (arc, ticks or cells). The slot opposite the
-//! weather detail shows the feels-like temperature, or the battery percentage when it is low.
+//! weather details shows the feels-like temperature, or the battery percentage when it is low.
 class OrbitalFace extends FaceRenderer {
     enum { BATTERY_ARC, BATTERY_TICKS, BATTERY_CELLS }
-    //! What the slot opposite the weather detail shows.
+    //! What the slot opposite the weather details shows.
     enum { SLOT_NONE, SLOT_FEELS, SLOT_BATTERY }
 
     static const TICKS = 60;
@@ -82,20 +82,18 @@ class OrbitalFace extends FaceRenderer {
             Draw.text(dc, Draw.CENTER, slotY, _textBold, Gen.OrTextB_TOP, Draw.percent(data.battery),
                       Graphics.TEXT_JUSTIFY_CENTER);
         } else if (slot == SLOT_FEELS) {
-            Draw.detail(dc, Draw.CENTER, slotY, _textBold, Gen.OrTextB_TOP, Gen.OrTextB_CAP, WeatherDetail.FEELS,
-                        data, ink, soft, Graphics.TEXT_JUSTIFY_CENTER, false);
+            Draw.details(dc, Draw.CENTER, slotY, _textBold, Gen.OrTextB_TOP, Gen.OrTextB_CAP, [WeatherDetail.FEELS],
+                         Draw.SIZE, data, ink, soft, Graphics.TEXT_JUSTIFY_CENTER, false);
         }
 
         drawColumn(dc, data, timeBottom(), dark, ink, soft);
 
-        // The weather detail sits opposite that slot. Feels-like has a slot of its own, so the
-        // detail shows only UV or wind.
-        var detail = WeatherDetail.pick(_settings.detail, data, false);
-        if (detail != WeatherDetail.NONE) {
-            var detailY = style == BATTERY_CELLS ? Gen.OR_CELLS_DETAIL_Y : Gen.OR_DETAIL_Y;
-            Draw.detail(dc, Draw.CENTER, detailY, _text, Gen.OrText_TOP, Gen.OrText_CAP, detail, data, ink, soft,
-                        Graphics.TEXT_JUSTIFY_CENTER, false);
-        }
+        // The weather details share the line opposite that slot. The feels-like temperature has the
+        // slot, so the line shows it only when the low battery takes the slot instead.
+        var detailY = style == BATTERY_CELLS ? Gen.OR_CELLS_DETAIL_Y : Gen.OR_DETAIL_Y;
+        Draw.details(dc, Draw.CENTER, detailY, _text, Gen.OrText_TOP, Gen.OrText_CAP,
+                     WeatherDetail.pick(_settings.detail, data, slot != SLOT_FEELS), Gen.OR_DETAIL_W, data, ink,
+                     soft, Graphics.TEXT_JUSTIFY_CENTER, false);
     }
 
     //! The battery percentage when the battery is low, otherwise the feels-like temperature

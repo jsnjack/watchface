@@ -17,6 +17,8 @@ module Draw {
     const WIND_UNIT = "km/h";
     //! Space between the wind arrow and the speed (px).
     const ARROW_GAP = 3;
+    //! Space between two weather details on one line, in spaces of the line's font.
+    const DETAIL_GAP = 2;
     //! Wind arrow outline as (along, across) fractions of its length; the tip is at along = 0.5.
     const ARROW_SHAPE = [[0.5, 0.0], [0.0, 0.42], [0.0, 0.14], [-0.5, 0.14], [-0.5, -0.14], [0.0, -0.14],
                          [0.0, -0.42]];
@@ -70,15 +72,48 @@ module Draw {
         return (celsius < 0 ? MINUS + (-celsius).toString() : celsius.toString()) + DEGREE;
     }
 
-    //! Draws the weather detail kind (a WeatherDetail value other than NONE) with its cap top
-    //! at capY: a soft label and an ink value ("Feels −4°", "UV 7"), or for wind an arrow and
-    //! speed in ink and the unit in soft. justify is TEXT_JUSTIFY_LEFT (x is the left edge),
-    //! TEXT_JUSTIFY_RIGHT (x is the right edge) or TEXT_JUSTIFY_CENTER. upper draws the labels in
-    //! capitals. A stale reading is all soft.
-    function detail(dc as Dc, x as Number, capY as Number, font as FontType, top as Number, cap as Number,
-                    kind as Number, data as FaceData, ink as Number, soft as Number, justify as Number,
-                    upper as Boolean) as Void {
-        var valueColor = data.weatherState == WEATHER_STALE ? soft : ink;
+    //! Draws the weather details kinds (WeatherDetail values in drawing order) on one line with
+    //! their cap tops at capY. While the line is wider than maxWidth, the first detail gives way
+    //! (see WeatherDetail.dropped), so the last one is always drawn. Each detail is a soft label
+    //! and an ink value ("Feels −4°", "UV 7"), or for wind an arrow and the speed in ink, with
+    //! the unit in soft when the wind has the line to itself. justify is TEXT_JUSTIFY_LEFT (x is
+    //! the left edge), TEXT_JUSTIFY_RIGHT (x is the right edge) or TEXT_JUSTIFY_CENTER. upper
+    //! draws the labels in capitals. A stale reading is all soft.
+    function details(dc as Dc, x as Number, capY as Number, font as FontType, top as Number, cap as Number,
+                     kinds as Array<Number>, maxWidth as Number, data as FaceData, ink as Number, soft as Number,
+                     justify as Number, upper as Boolean) as Void {
+        if (kinds.size() == 0) {
+            return;
+        }
+        var gap = DETAIL_GAP * dc.getTextWidthInPixels(" ", font);
+        if (kinds.size() > 1) {
+            var widths = new Array<Number>[kinds.size()];
+            for (var i = 0; i < kinds.size(); i++) {
+                widths[i] = detail(dc, 0, capY, font, top, cap, kinds[i], data, ink, soft, upper, false, false);
+            }
+            kinds = kinds.slice(WeatherDetail.dropped(widths, gap, maxWidth), null);
+        }
+        var alone = kinds.size() == 1;
+        var width = gap * (kinds.size() - 1);
+        for (var i = 0; i < kinds.size(); i++) {
+            width += detail(dc, 0, capY, font, top, cap, kinds[i], data, ink, soft, upper, alone, false);
+        }
+        var left = x;
+        if (justify == Graphics.TEXT_JUSTIFY_CENTER) {
+            left = x - width / 2;
+        } else if (justify == Graphics.TEXT_JUSTIFY_RIGHT) {
+            left = x - width;
+        }
+        for (var i = 0; i < kinds.size(); i++) {
+            left += detail(dc, left, capY, font, top, cap, kinds[i], data, ink, soft, upper, alone, true) + gap;
+        }
+    }
+
+    //! Width of the weather detail kind, drawn with its left edge at left when draw is true;
+    //! see details. unit adds "km/h" to a wind speed; it is always there when no arrow is drawn.
+    function detail(dc as Dc, left as Number, capY as Number, font as FontType, top as Number, cap as Number,
+                    kind as Number, data as FaceData, ink as Number, soft as Number, upper as Boolean,
+                    unit as Boolean, draw as Boolean) as Number {
         var prefix = "";
         var suffix = "";
         var value = "";
@@ -91,9 +126,11 @@ module Draw {
             value = (data.uvIndex as Number).toString();
         } else {
             var kmh = data.windKmh as Number;
-            suffix = WIND_UNIT;
             value = kmh.toString();
             arrow = data.windBearing != null && kmh > 0;
+            if (unit || !arrow) {
+                suffix = WIND_UNIT;
+            }
         }
         if (upper) {
             prefix = prefix.toUpper();
@@ -104,29 +141,27 @@ module Draw {
         var prefixWidth = prefix.length() > 0 ? dc.getTextWidthInPixels(prefix, font) + space : 0;
         var valueWidth = dc.getTextWidthInPixels(value, font);
         var suffixWidth = suffix.length() > 0 ? space + dc.getTextWidthInPixels(suffix, font) : 0;
-        var width = arrowWidth + prefixWidth + valueWidth + suffixWidth;
-        var left = x;
-        if (justify == Graphics.TEXT_JUSTIFY_CENTER) {
-            left = x - width / 2;
-        } else if (justify == Graphics.TEXT_JUSTIFY_RIGHT) {
-            left = x - width;
-        }
-        if (arrow) {
+        if (draw) {
+            var valueColor = data.weatherState == WEATHER_STALE ? soft : ink;
+            var at = left;
+            if (arrow) {
+                dc.setColor(valueColor, Graphics.COLOR_TRANSPARENT);
+                windArrow(dc, at + cap / 2.0, capY + cap / 2.0, cap.toFloat(), data.windBearing as Number);
+                at += arrowWidth;
+            }
+            if (prefixWidth > 0) {
+                dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
+                text(dc, at, capY, font, top, prefix, Graphics.TEXT_JUSTIFY_LEFT);
+                at += prefixWidth;
+            }
             dc.setColor(valueColor, Graphics.COLOR_TRANSPARENT);
-            windArrow(dc, left + cap / 2.0, capY + cap / 2.0, cap.toFloat(), data.windBearing as Number);
-            left += arrowWidth;
+            text(dc, at, capY, font, top, value, Graphics.TEXT_JUSTIFY_LEFT);
+            if (suffixWidth > 0) {
+                dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
+                text(dc, at + valueWidth + space, capY, font, top, suffix, Graphics.TEXT_JUSTIFY_LEFT);
+            }
         }
-        if (prefixWidth > 0) {
-            dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
-            text(dc, left, capY, font, top, prefix, Graphics.TEXT_JUSTIFY_LEFT);
-            left += prefixWidth;
-        }
-        dc.setColor(valueColor, Graphics.COLOR_TRANSPARENT);
-        text(dc, left, capY, font, top, value, Graphics.TEXT_JUSTIFY_LEFT);
-        if (suffixWidth > 0) {
-            dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
-            text(dc, left + valueWidth + space, capY, font, top, suffix, Graphics.TEXT_JUSTIFY_LEFT);
-        }
+        return arrowWidth + prefixWidth + valueWidth + suffixWidth;
     }
 
     //! Filled arrow s px long, centred on (cx, cy), pointing where the wind blows to: the

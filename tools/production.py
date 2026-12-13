@@ -11,7 +11,8 @@ from __future__ import annotations
 # y values are the top of the digits/caps; drawing code subtracts each font's capTop.
 LAYOUT = {
     # Horizon: date, time, weather centred; battery on the near ridge
-    "HZ_DETAIL_Y": 24,  # weather detail (feels like, UV, wind) above the date
+    "HZ_DETAIL_Y": 24,  # weather details (UV, wind, feels like) above the date
+    "HZ_DETAIL_W": 142,  # widest detail line: the round screen at HZ_DETAIL_Y, less 4 px a side
     "HZ_DATE_Y": 44,
     "HZ_TIME_Y": 66,
     "HZ_WEATHER_Y": 138,
@@ -31,6 +32,8 @@ LAYOUT = {
     # weather detail opposite the battery percentage: at the bottom, or at the top with cells
     "OR_DETAIL_Y": 212,
     "OR_CELLS_DETAIL_Y": 30,
+    # widest detail line in either place: the long ticks and the knob reach in to radius 112
+    "OR_DETAIL_W": 114,
     # Terrain: battery top, stacked time on the right, date beside the hours on the left
     # (right-aligned at DATE_RIGHT), weather bottom
     "TR_BATTERY_Y": 28,
@@ -40,7 +43,8 @@ LAYOUT = {
     "TR_RULE_X": 107,
     "TR_DATE_RIGHT": 102,
     "TR_DATE_Y": 72,
-    "TR_DETAIL_Y": 112,  # weather detail, third line of the date column
+    "TR_DETAIL_Y": 112,  # first weather detail, third line of the date column
+    "TR_DETAIL_STEP": 14,  # one line per detail, up to three
     "TR_WEATHER_Y": 212,
 }
 
@@ -50,7 +54,7 @@ TERRAIN_ZONES = (
     (62, 22, 198, 44),  # battery: gauge, spot height or scale bar
     (110, 57, 223, 127),  # hours (two tabular digits, bold or regular)
     (110, 131, 223, 199),  # minutes
-    (23, 66, 108, 128),  # weekday, day month and the weather detail
+    (15, 66, 108, 156),  # weekday, day month and up to three weather details
     (78, 206, 182, 234),  # weather icon + temperature
 )
 

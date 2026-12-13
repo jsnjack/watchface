@@ -1,8 +1,8 @@
 import Toybox.Lang;
 
-//! The optional weather detail each face can show: the feels-like temperature, the UV
-//! index or the wind. The "weatherDetail" setting picks one, or lets the face show
-//! whichever is notable right now.
+//! The optional weather details each face can show: the UV index, the wind and the
+//! feels-like temperature. The "weatherDetail" setting pins one of them, or lets the face
+//! show every one that is notable right now.
 module WeatherDetail {
     //! Values of the "weatherDetail" setting.
     enum {
@@ -13,63 +13,77 @@ module WeatherDetail {
         SHOW_OFF = 4
     }
 
-    //! What a face draws in its detail slot.
+    //! The details a face can draw.
     enum {
         FEELS = 0,
         UV = 1,
-        WIND = 2,
-        NONE = 3
+        WIND = 2
     }
 
-    //! "When notable" thresholds. UV 6 is "high" on the WHO scale; Beaufort force 5 (a fresh
-    //! breeze) starts at 29 km/h.
-    const UV_NOTABLE = 6;
-    const WIND_NOTABLE_KMH = 30;
+    //! "When notable" thresholds. UV 3 is "moderate" on the WHO scale, where sun protection
+    //! starts to be advised.
+    const UV_NOTABLE = 3;
+    //! Beaufort force 4 (a moderate breeze) starts at 20 km/h: riding into it is hard work.
+    const WIND_NOTABLE_KMH = 20;
     //! Degrees between the feels-like and the measured temperature.
     const FEELS_NOTABLE_GAP = 3;
 
-    //! The detail to draw for setting and data, or NONE. "When notable" uses only fresh
-    //! readings and picks the value furthest above its threshold, relative to the threshold;
-    //! ties go to UV, then wind. A pinned detail is also shown from a stale reading. A face
-    //! that shows the feels-like temperature in a slot of its own passes withFeels false,
-    //! so the detail never repeats it.
-    function pick(setting as Number, data as FaceData, withFeels as Boolean) as Number {
+    //! The details to draw for setting and data, in drawing order: UV, wind, feels-like. A
+    //! pinned detail is drawn whenever the reading has it, even a stale one. "When notable" uses
+    //! only a fresh reading and returns every value at or over its threshold. A face that
+    //! shows the feels-like temperature in a slot of its own passes withFeels false, so the
+    //! details never repeat it.
+    function pick(setting as Number, data as FaceData, withFeels as Boolean) as Array<Number> {
+        var kinds = [] as Array<Number>;
         if (data.weatherState == WEATHER_MISSING) {
-            return NONE;
+            return kinds;
         }
-        if (setting == SHOW_FEELS) {
-            return withFeels && data.feelsLike != null ? FEELS : NONE;
-        }
-        if (setting == SHOW_UV) {
-            return data.uvIndex != null ? UV : NONE;
-        }
-        if (setting == SHOW_WIND) {
-            return data.windKmh != null ? WIND : NONE;
+        var uv = data.uvIndex;
+        var wind = data.windKmh;
+        var feels = withFeels ? data.feelsLike : null;
+        if (setting == SHOW_UV || setting == SHOW_WIND || setting == SHOW_FEELS) {
+            if (setting == SHOW_UV && uv != null) {
+                kinds.add(UV);
+            } else if (setting == SHOW_WIND && wind != null) {
+                kinds.add(WIND);
+            } else if (setting == SHOW_FEELS && feels != null) {
+                kinds.add(FEELS);
+            }
+            return kinds;
         }
         if (setting != SHOW_NOTABLE || data.weatherState != WEATHER_FRESH) {
-            return NONE;
+            return kinds;
         }
-        // Scores are percent of the threshold, so 100 means "just notable".
-        var best = NONE;
-        var bestScore = 99;
-        var uv = data.uvIndex;
-        if (uv != null && uv * 100 / UV_NOTABLE > bestScore) {
-            best = UV;
-            bestScore = uv * 100 / UV_NOTABLE;
+        if (uv != null && uv >= UV_NOTABLE) {
+            kinds.add(UV);
         }
-        var wind = data.windKmh;
-        if (wind != null && wind * 100 / WIND_NOTABLE_KMH > bestScore) {
-            best = WIND;
-            bestScore = wind * 100 / WIND_NOTABLE_KMH;
+        if (wind != null && wind >= WIND_NOTABLE_KMH) {
+            kinds.add(WIND);
         }
-        var feels = data.feelsLike;
         var temperature = data.temperature;
-        if (withFeels && feels != null && temperature != null) {
+        if (feels != null && temperature != null) {
             var gap = feels > temperature ? feels - temperature : temperature - feels;
-            if (gap * 100 / FEELS_NOTABLE_GAP > bestScore) {
-                best = FEELS;
+            if (gap >= FEELS_NOTABLE_GAP) {
+                kinds.add(FEELS);
             }
         }
-        return best;
+        return kinds;
+    }
+
+    //! How many details at the front of a line give way so that it fits in maxWidth: widths
+    //! are the details' widths in drawing order, gap the space between two of them. The first
+    //! ones give way (UV, then wind), and the last one always stays.
+    function dropped(widths as Array<Number>, gap as Number, maxWidth as Number) as Number {
+        var width = 0;
+        for (var i = 0; i < widths.size(); i++) {
+            width += widths[i];
+        }
+        width += gap * (widths.size() - 1);
+        var drop = 0;
+        while (width > maxWidth && drop < widths.size() - 1) {
+            width -= widths[drop] + gap;
+            drop++;
+        }
+        return drop;
     }
 }

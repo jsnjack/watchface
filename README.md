@@ -4,7 +4,7 @@ Atlas is a watch face for the Garmin Forerunner 255 with six designs to choose
 from, in three pairs: Horizon and Line, Orbital and Orbit, Terrain and Relief. Each shows the 24-hour time, the date, the
 current weather from the watch and the battery level, in colours chosen for the
 watch's always-on screen and for reading in sunlight. A small extra line can show
-the feels-like temperature, the UV index or the wind when it is worth knowing.
+the UV index, the wind and the feels-like temperature when they are worth knowing.
 
 ![The six faces in the Connect IQ simulator](design/gallery/sim/sim-00.png)
 ![](design/gallery/sim/sim-18.png)
@@ -65,17 +65,23 @@ settings are on the watch: in the **Watch Face** list, select Atlas and choose
 
 Each face remembers its own palette and battery indicator.
 
-The weather detail is one short line: above the date on Horizon and Line, inside the
-ring below the time on Orbital and Orbit, and under the date on Terrain and Relief.
-"When notable" fills it only when the UV index is 6 or more, the wind is 30 km/h or
-more, or the feels-like temperature is at least 3° away from the measured one, and
-then with whichever stands out most. The wind arrow points where the wind blows to.
-Choosing Feels like, UV index or Wind shows that value all the time.
+"When notable" shows each of these that is worth knowing right now: the UV index from
+3, where sunscreen is advised; the wind from 20 km/h, where cycling into it gets hard;
+and the feels-like temperature when it is 3° or more from the measured one. The wind
+arrow points where the wind blows to. Choosing Feels like, UV index or Wind shows that
+value all the time instead.
 
-Orbital and Orbit always show the feels-like temperature above the time, so their
-detail line shows only the UV index or the wind. Their battery percentage appears only
-at 15% or less, in place of the feels-like temperature; otherwise the ring alone shows
-the charge.
+Where they go:
+
+- **Horizon and Line**: one line above the date, with room for two. When all three are
+  notable, the UV index gives way to the wind and the feels-like temperature.
+- **Orbital and Orbit**: the feels-like temperature above the time, and the UV index
+  and the wind on one line below it. Their battery percentage appears only at 15% or
+  less, in place of the feels-like temperature, which then moves to the line below the
+  time; otherwise the ring alone shows the charge.
+- **Terrain and Relief**: one line each under the date.
+
+When two values share a line, the wind shows as its arrow and speed, without "km/h".
 
 ## Weather
 

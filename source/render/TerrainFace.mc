@@ -52,10 +52,12 @@ class TerrainFace extends FaceRenderer {
 
         drawBattery(dc, data.battery, dark, ink, paper);
 
-        // The date column sits left of the time, right-aligned against the rule. The weather detail
-        // is its third line; the rule spans the column.
-        var detail = WeatherDetail.pick(_settings.detail, data, true);
-        var columnBottom = detail != WeatherDetail.NONE ? Gen.TR_DETAIL_Y + Gen.TrLabel_CAP : Gen.TR_DATE_Y + 32;
+        // The date column sits left of the time, right-aligned against the rule. The weather details
+        // follow the date, one per line; the rule spans the column.
+        var details = WeatherDetail.pick(_settings.detail, data, true);
+        var columnBottom = details.size() > 0
+            ? Gen.TR_DETAIL_Y + (details.size() - 1) * Gen.TR_DETAIL_STEP + Gen.TrLabel_CAP
+            : Gen.TR_DATE_Y + 32;
         dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(Gen.TR_RULE_X, Gen.TR_DATE_Y - 2, 1, columnBottom - Gen.TR_DATE_Y + 2);
         Draw.text(dc, Gen.TR_DATE_RIGHT, Gen.TR_DATE_Y, _label, Gen.TrLabel_TOP, data.weekday.toUpper(),
@@ -63,9 +65,9 @@ class TerrainFace extends FaceRenderer {
         dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, Gen.TR_DATE_RIGHT, Gen.TR_DATE_Y + 16, _textBold, Gen.TrTextB_TOP,
                   data.day.toString() + " " + data.month, Graphics.TEXT_JUSTIFY_RIGHT);
-        if (detail != WeatherDetail.NONE) {
-            Draw.detail(dc, Gen.TR_DATE_RIGHT, Gen.TR_DETAIL_Y, _label, Gen.TrLabel_TOP, Gen.TrLabel_CAP, detail,
-                        data, ink, soft, Graphics.TEXT_JUSTIFY_RIGHT, true);
+        for (var i = 0; i < details.size(); i++) {
+            Draw.details(dc, Gen.TR_DATE_RIGHT, Gen.TR_DETAIL_Y + i * Gen.TR_DETAIL_STEP, _label, Gen.TrLabel_TOP,
+                         Gen.TrLabel_CAP, [details[i]], Draw.SIZE, data, ink, soft, Graphics.TEXT_JUSTIFY_RIGHT, true);
         }
 
         Draw.weatherGroup(dc, Draw.CENTER, Gen.TR_WEATHER_Y, _textBold, Gen.TrTextB_TOP, Gen.TrTextB_CAP, data, ink,

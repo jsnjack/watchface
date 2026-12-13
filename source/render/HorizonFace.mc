@@ -95,12 +95,11 @@ class HorizonFace extends FaceRenderer {
         var soft = Palette.horizonInk(dark, Palette.HZ_SOFT);
         var center = Draw.CENTER;
 
-        // The weather detail sits above the date: the sun and moon flank the weather row.
-        var detail = WeatherDetail.pick(_settings.detail, data, true);
-        if (detail != WeatherDetail.NONE) {
-            Draw.detail(dc, center, Gen.HZ_DETAIL_Y, _small, Gen.HzSmall_TOP, Gen.HzSmall_CAP, detail, data, ink,
-                        soft, Graphics.TEXT_JUSTIFY_CENTER, false);
-        }
+        // The weather details share one line above the date: the sun and moon flank the weather row.
+        // It holds two of them; with all three notable, UV gives way.
+        Draw.details(dc, center, Gen.HZ_DETAIL_Y, _small, Gen.HzSmall_TOP, Gen.HzSmall_CAP,
+                     WeatherDetail.pick(_settings.detail, data, true), Gen.HZ_DETAIL_W, data, ink, soft,
+                     Graphics.TEXT_JUSTIFY_CENTER, false);
         dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, center, Gen.HZ_DATE_Y, _text, Gen.HzText_TOP, dateText(data), Graphics.TEXT_JUSTIFY_CENTER);
         Draw.weatherGroup(dc, center, Gen.HZ_WEATHER_Y, _text, Gen.HzText_TOP, Gen.HzText_CAP, data, ink, soft,

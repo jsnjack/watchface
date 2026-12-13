@@ -18,7 +18,7 @@ source/                 Monkey C app (compiled by monkeyc)
   FaceView.mc           WatchFace view: Feed -> FaceData, three cached layers, the time on top
   model/                data and settings: FaceData, DataSource (clock, date, weather, battery,
                         sun times), Feed (once-a-minute refresh), Settings, DayPhase, WeatherKind,
-                        WeatherDetail (which of feels like, UV or wind to show)
+                        WeatherDetail (which of UV, wind and feels like to show)
   render/               drawing: FaceRenderer base, HorizonFace, OrbitalFace, TerrainFace and
                         their subclasses LineFace, OrbitFace, ReliefFace; Draw (shared text,
                         dither, weather icons, battery glyph)
