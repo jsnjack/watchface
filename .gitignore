@@ -1,4 +1,5 @@
 bin/
+.monova*
 __pycache__/
 design/_fonts/
 # The signing key is private: keep it out of version control.

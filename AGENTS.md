@@ -50,6 +50,7 @@ make assets       # regenerate fonts, Terrain and Relief maps and source/gen/Gen
 make screenshots  # demo build in the simulator -> design/gallery/sim, then the gallery
 make gallery      # rebuild design/gallery/index.html from the Python concept renders
 make install      # copy bin/Atlas.prg to a watch connected by USB
+make release      # check, then publish bin/Atlas.prg as GitHub release v<monova>; needs a pushed master
 make standards    # refresh AGENTS.universal.md and scripts/headless-gui.sh
 ```
 

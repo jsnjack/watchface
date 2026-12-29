@@ -14,6 +14,8 @@ MONKEYC  := $(SDK)/bin/monkeyc
 MCFLAGS  := -d $(DEVICE) -y $(KEY) -l 3 -w
 PY       := python3 -I
 AGENTS_MAX_BYTES := 30000
+REPO     := jsnjack/watchface
+RELEASE_BRANCH := master
 
 PRG      := bin/Atlas.prg
 DEMO_PRG := bin/AtlasDemo.prg
@@ -31,7 +33,7 @@ HEADLESS := HEADLESS_SHARE_RUNTIME=1 scripts/headless-gui.sh
 # Every target writes into bin/ or the generated sources.
 .NOTPARALLEL:
 .PHONY: check fmt vet build demo test test-tools test-sim lint agents-size assets screenshots gallery install \
-        clean standards need-sdk need-key need-python need-ruff need-podman
+        release release-preflight clean standards need-sdk need-key need-python need-ruff need-podman
 
 check: fmt vet build test lint agents-size
 
@@ -98,6 +100,21 @@ gallery: need-python
 
 install: $(PRG)
 	scripts/install.sh $(PRG)
+
+# grm tags the commit that origin's release branch points to, so a release
+# from a dirty or unpushed checkout would publish different code.
+release-preflight:
+	@command -v grm >/dev/null 2>&1 || { echo "grm is not installed. Install it from https://github.com/jsnjack/grm"; exit 1; }
+	@command -v monova >/dev/null 2>&1 || { echo "monova is not installed. Install it from https://github.com/jsnjack/monova"; exit 1; }
+	@test -z "$$(git status --porcelain)" || { echo "Commit your changes before make release."; exit 1; }
+	@test "$$(git branch --show-current)" = "$(RELEASE_BRANCH)" || { echo "Switch to $(RELEASE_BRANCH) before make release."; exit 1; }
+	@test "$$(git rev-parse HEAD)" = "$$(git ls-remote origin refs/heads/$(RELEASE_BRANCH) | cut -f1)" || { echo "Push this commit to origin/$(RELEASE_BRANCH) before make release."; exit 1; }
+
+# Publishes the watch face as GitHub release v<version>, the version monova reads from the
+# commit subjects. The second preflight catches files that check reformatted or regenerated.
+release: release-preflight check
+	$(MAKE) release-preflight
+	grm release $(REPO) -f $(PRG) -t "v$$(monova)"
 
 clean:
 	rm -rf bin
