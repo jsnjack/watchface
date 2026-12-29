@@ -29,6 +29,8 @@ class FaceData {
     var windBearing as Number or Null = null;
     //! 0..100
     var battery as Number = 0;
+    //! True while the watch's do not disturb mode is on.
+    var doNotDisturb as Boolean = false;
     //! A DayPhase value.
     var phase as Number = DayPhase.DAY;
     //! True from sunset until sunrise; the Auto appearance is dark then.

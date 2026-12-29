@@ -100,11 +100,10 @@ class HorizonFace extends FaceRenderer {
         Draw.details(dc, center, Gen.HZ_DETAIL_Y, _small, Gen.HzSmall_TOP, Gen.HzSmall_CAP,
                      WeatherDetail.pick(_settings.detail, data, true), Gen.HZ_DETAIL_W, data, ink, soft,
                      Graphics.TEXT_JUSTIFY_CENTER, false);
-        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
-        Draw.text(dc, center, Gen.HZ_DATE_Y, _text, Gen.HzText_TOP, dateText(data), Graphics.TEXT_JUSTIFY_CENTER);
+        var skyB = Palette.horizon(_settings.palette, dark, ph, Palette.HZ_SKY_B);
+        drawDate(dc, data, ink, skyB);
         Draw.weatherGroup(dc, center, Gen.HZ_WEATHER_Y, _text, Gen.HzText_TOP, Gen.HzText_CAP, data, ink, soft,
-                          Palette.horizonInk(dark, Palette.HZ_ACCENT),
-                          Palette.horizon(_settings.palette, dark, ph, Palette.HZ_SKY_B));
+                          Palette.horizonInk(dark, Palette.HZ_ACCENT), skyB);
         drawBattery(dc, data, dark, ph);
     }
 
@@ -112,6 +111,18 @@ class HorizonFace extends FaceRenderer {
         dc.setColor(Palette.horizonInk(isDark(data), Palette.HZ_TEXT), Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, Draw.CENTER + 1, Gen.HZ_TIME_Y, _time, _timeTop, data.hours() + ":" + data.minutes(),
                   Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Draws the date line centred, with the do not disturb glyph before it while that mode is on.
+    private function drawDate(dc as Dc, data as FaceData, ink as Number, bg as Number) as Void {
+        var str = dateText(data);
+        var lead = data.doNotDisturb ? Draw.DND_SIZE + Draw.DND_GAP : 0;
+        var x = Draw.CENTER - (lead + dc.getTextWidthInPixels(str, _text)) / 2;
+        if (data.doNotDisturb) {
+            Draw.dndGlyph(dc, x, Gen.HZ_DATE_Y, Gen.HzText_CAP, ink, bg);
+        }
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        Draw.text(dc, x + lead, Gen.HZ_DATE_Y, _text, Gen.HzText_TOP, str, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     //! The date line, "Tue 27 Apr".

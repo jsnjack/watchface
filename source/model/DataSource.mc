@@ -5,7 +5,7 @@ import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.Weather;
 
-//! Reads the clock, date, weather, battery and sun times into a FaceData.
+//! Reads the clock, date, weather, battery, do not disturb mode and sun times into a FaceData.
 //! Only Garmin's cached weather is used, so the face never makes network requests.
 class DataSource {
     //! The watch's weather is read this often (minutes); its age is checked every minute.
@@ -38,10 +38,11 @@ class DataSource {
     }
 
     //! Fills data with the current state at clock, the time Feed has just read. Returns true
-    //! when anything but the time changed, so the view draws the date, weather and battery
-    //! again only then. Every minute this costs a battery read and a few comparisons; the date
-    //! is read once a day, the weather cache every WEATHER_READ_MINUTES (every minute while it
-    //! has no usable reading), and the sun times on a new day or a new weather observation.
+    //! when anything but the time changed, so the view draws the information layer again only
+    //! then. Every minute this costs a battery read, a read of the watch's settings for do not
+    //! disturb and a few comparisons; the date is read once a day, the weather cache every
+    //! WEATHER_READ_MINUTES (every minute while it has no usable reading), and the sun times on
+    //! a new day or a new weather observation.
     function read(data as FaceData, clock as ClockTime) as Boolean {
         data.hour = clock.hour;
         data.minute = clock.min;
@@ -73,13 +74,22 @@ class DataSource {
         var minuteOfDay = clock.hour * 60 + clock.min;
         var phase = DayPhase.at(minuteOfDay, _sunrise, _sunset);
         var sunDown = DayPhase.isSunDown(minuteOfDay, _sunrise, _sunset);
-        if (battery != data.battery || phase != data.phase || sunDown != data.sunDown) {
+        var doNotDisturb = isDoNotDisturbOn();
+        if (battery != data.battery || doNotDisturb != data.doNotDisturb || phase != data.phase
+            || sunDown != data.sunDown) {
             data.battery = battery;
+            data.doNotDisturb = doNotDisturb;
             data.phase = phase;
             data.sunDown = sunDown;
             changed = true;
         }
         return changed;
+    }
+
+    //! True while the watch reports do not disturb as on.
+    private function isDoNotDisturbOn() as Boolean {
+        var device = System.getDeviceSettings();
+        return (device has :doNotDisturb) && device.doNotDisturb;
     }
 
     private function readDate(data as FaceData, now as Moment) as Void {

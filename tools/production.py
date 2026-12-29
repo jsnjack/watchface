@@ -27,6 +27,7 @@ LAYOUT = {
     "OR_DIVIDER_X": 99,
     "OR_COL_RIGHT": 90,
     "OR_COL_TOP": 72,
+    "OR_DND_Y": 120,  # do not disturb glyph in the column, between the date and the weather icon
     "OR_BATTERY_Y": 24,
     "OR_CELLS_BATTERY_Y": 226,
     # weather detail opposite the battery percentage: at the bottom, or at the top with cells
@@ -54,7 +55,7 @@ TERRAIN_ZONES = (
     (62, 22, 198, 44),  # battery: gauge, spot height or scale bar
     (110, 57, 223, 127),  # hours (two tabular digits, bold or regular)
     (110, 131, 223, 199),  # minutes
-    (15, 66, 108, 156),  # weekday, day month and up to three weather details
+    (15, 66, 108, 156),  # do not disturb glyph, weekday, day month and up to three details
     (78, 206, 182, 234),  # weather icon + temperature
 )
 

@@ -60,8 +60,13 @@ class TerrainFace extends FaceRenderer {
             : Gen.TR_DATE_Y + 32;
         dc.setColor(soft, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(Gen.TR_RULE_X, Gen.TR_DATE_Y - 2, 1, columnBottom - Gen.TR_DATE_Y + 2);
-        Draw.text(dc, Gen.TR_DATE_RIGHT, Gen.TR_DATE_Y, _label, Gen.TrLabel_TOP, data.weekday.toUpper(),
+        var weekday = data.weekday.toUpper();
+        Draw.text(dc, Gen.TR_DATE_RIGHT, Gen.TR_DATE_Y, _label, Gen.TrLabel_TOP, weekday,
                   Graphics.TEXT_JUSTIFY_RIGHT);
+        if (data.doNotDisturb) {
+            var glyphX = Gen.TR_DATE_RIGHT - dc.getTextWidthInPixels(weekday, _label) - Draw.DND_GAP - Draw.DND_SIZE;
+            Draw.dndGlyph(dc, glyphX, Gen.TR_DATE_Y, Gen.TrLabel_CAP, ink, paper);
+        }
         dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
         Draw.text(dc, Gen.TR_DATE_RIGHT, Gen.TR_DATE_Y + 16, _textBold, Gen.TrTextB_TOP,
                   data.day.toString() + " " + data.month, Graphics.TEXT_JUSTIFY_RIGHT);

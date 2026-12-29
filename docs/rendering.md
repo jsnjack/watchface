@@ -11,7 +11,7 @@ watch is in high-power mode (for a few seconds after a wrist turn). Each call:
 1. `Feed.update(data, settings)` refreshes `FaceData` and says what changed. The live
    `Feed` (`source/model/Feed.mc`) calls `DataSource.read` only when the minute has
    changed. It returns `FEED_DATA` when more than the time changed (the date, weather,
-   battery level or day phase), `FEED_TIME` when only the time did, and otherwise
+   battery level, do not disturb or day phase), `FEED_TIME` when only the time did, and otherwise
    `FEED_UNCHANGED`, so the second-by-second updates cost one clock read. The demo
    `Feed` (`source/demo/DemoFeed.mc`) applies a fixed scenario instead and returns
    `FEED_SETTINGS` when the scenario changes, so the view rebuilds the renderer.
@@ -45,6 +45,7 @@ every layer.
 | temperature, weather, weatherState | `Weather.getCurrentConditions()` | see below |
 | feelsLike, uvIndex, windKmh, windBearing | the same reading | rounded; wind converted from m/s; UV only where the API has it (API 5.1, which the FR255 has) |
 | battery | `System.getSystemStats().battery` | rounded, clamped to 0..100 |
+| doNotDisturb | `System.getDeviceSettings().doNotDisturb` | read every minute, so the glyph follows the mode within a minute |
 | phase, sunDown | `DayPhase.at` and `DayPhase.isSunDown` with sunrise and sunset | sun times from `Weather.getSunrise/getSunset` at the observation location, looked up on a new day and when a new observation arrives; 07:00 and 19:30 when unknown |
 
 Weather comes only from the watch's own cache, which the phone's Garmin Connect app
@@ -93,6 +94,18 @@ way to the wind and the feels-like temperature. Terrain draws one line per detai
 nothing gives way there. Each detail has its label or unit in the face's soft colour
 and its value in ink: "Feels −4°", "UV 7", or an arrow, "38" and "km/h". A wind that
 shares its line leaves out "km/h".
+
+### Do not disturb
+
+While the watch's do not disturb mode is on, every face shows a small disc with a bar
+through it (`Draw.dndGlyph`): before the date on Horizon and Line, before the weekday on
+Terrain and Relief, and under the date on Orbital and Orbit (`OR_DND_Y`), where a glyph
+beside the widest weekday would touch the battery ring. It is not a crescent, because the
+weather icon and Horizon's sky already use one for a clear night. The glyph needs no
+permission and has no setting.
+
+Garmin gives watch faces only the number of alarms (`alarmCount`), not their times, and
+nothing about sleep need or sleep score, so no face shows those.
 
 ## Faces (`source/render`)
 
@@ -163,13 +176,13 @@ The face does no more between minutes than Garmin's own faces:
 - Nothing changes faster than once a minute: no seconds, no animation, no
   `onPartialUpdate`, no timers, and no background service.
 - No network requests, sensor reads or permissions. All data comes from values the
-  watch already keeps: the clock, the battery level and the weather cache.
-- A minute asleep costs a clock and battery read, a few comparisons, one bitmap copy and
+  watch already keeps: the clock, the battery level, do not disturb and the weather cache.
+- A minute asleep costs a clock, battery and device settings read, a few comparisons, one bitmap copy and
   the time's two numbers. The date is read once a day, the weather cache every 5
   minutes (every minute while there is no reading), and the sun times on a new day or a
   new observation.
-- The information layer is redrawn only when the date, weather, battery level or day
-  phase changes, a few times an hour at most; the background a few times a day on
+- The information layer is redrawn only when the date, weather, battery level, do not
+  disturb or day phase changes, a few times an hour at most; the background a few times a day on
   Horizon and Line, and only on a light/dark switch on Orbital and Terrain.
 - In the seconds after a wrist turn, when the system asks for an update every second,
   the face copies the finished frame.

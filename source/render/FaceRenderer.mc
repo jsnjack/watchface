@@ -4,8 +4,8 @@ import Toybox.Lang;
 //! A face draws in three layers, so that each is drawn only as often as it changes:
 //! - the background (sky, landscape, contours), cached until backgroundKey changes, which
 //!   happens a few times a day at most;
-//! - the information (date, weather, battery), cached over the background until that data
-//!   changes, a few times an hour at most;
+//! - the information (date, weather, battery, do not disturb), cached over the background
+//!   until that data changes, a few times an hour at most;
 //! - the time, drawn over the cached layers every minute.
 class FaceRenderer {
     protected var _settings as Settings;
@@ -23,7 +23,8 @@ class FaceRenderer {
     function drawBackground(dc as Dc, data as FaceData) as Void {
     }
 
-    //! Draws everything but the time over the background: date, weather and battery.
+    //! Draws everything but the time over the background: date, weather, battery and, while it is
+    //! on, the do not disturb glyph.
     function drawInfo(dc as Dc, data as FaceData) as Void {
     }
 

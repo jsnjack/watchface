@@ -4,8 +4,8 @@ Atlas is a Connect IQ watch face for the Garmin Forerunner 255 (260 × 260 round
 display, 64 colours, always on). It holds six faces, chosen in its settings: Horizon,
 Orbital and Terrain, and a sibling of each (Line, Orbit, Relief) that shares its
 palettes and battery options. Each face shows the 24-hour time, the date, Garmin's own
-weather (temperature and an icon) and the battery level. Nothing else is drawn, and
-the face makes no network requests.
+weather (temperature and an icon) and the battery level, plus a small glyph while do not
+disturb is on. Nothing else is drawn, and the face makes no network requests.
 
 Read [AGENTS.universal.md](AGENTS.universal.md) for the conventions every project
 follows. This file adds what is specific to this one.
@@ -17,8 +17,8 @@ source/                 Monkey C app (compiled by monkeyc)
   AtlasApp.mc           app entry: creates the view, the settings menu, reacts to setting changes
   FaceView.mc           WatchFace view: Feed -> FaceData, three cached layers, the time on top
   model/                data and settings: FaceData, DataSource (clock, date, weather, battery,
-                        sun times), Feed (once-a-minute refresh), Settings, DayPhase, WeatherKind,
-                        WeatherDetail (which of UV, wind and feels like to show)
+                        do not disturb, sun times), Feed (once-a-minute refresh), Settings,
+                        DayPhase, WeatherKind, WeatherDetail (which of UV, wind and feels like to show)
   render/               drawing: FaceRenderer base, HorizonFace, OrbitalFace, TerrainFace and
                         their subclasses LineFace, OrbitFace, ReliefFace; Draw (shared text,
                         dither, weather icons, battery glyph)
@@ -75,7 +75,7 @@ There is no Monkey C formatter in the SDK; match the surrounding style by hand
   `minuteColor`, `drawColumn`). Settings index palette and battery tables by
   `SettingKeys.family(face)`, so a sibling shares its parent's palette names and styles.
 - **Three cached layers.** `drawBackground` goes into a 260 × 260 bitmap redrawn when
-  `backgroundKey()` changes; `drawInfo` (date, weather, battery) into a second one over
+  `backgroundKey()` changes; `drawInfo` (date, weather, battery, do not disturb) into a second one over
   it, redrawn only when `Feed` returns `FEED_DATA`; `drawTime` draws the time on top
   every minute. Only the time may change every minute: anything else drawn in
   `drawTime` costs every update. While awake, the finished screen is a third bitmap.

@@ -133,6 +133,18 @@ function readReportsChangesOnlyOnce(logger as Logger) as Boolean {
 }
 
 (:test)
+function readReportsADoNotDisturbChange(logger as Logger) as Boolean {
+    var source = new DataSource();
+    var data = new FaceData();
+    source.read(data, System.getClockTime());
+    var actual = System.getDeviceSettings().doNotDisturb;
+    // As if the mode had been switched since the last read.
+    data.doNotDisturb = !actual;
+    var changed = source.read(data, System.getClockTime());
+    return changed && data.doNotDisturb == actual;
+}
+
+(:test)
 function batteryPercentRoundsAndClamps(logger as Logger) as Boolean {
     return DataSource.batteryPercent(83.6) == 84 && DataSource.batteryPercent(-2.0) == 0
         && DataSource.batteryPercent(100.4) == 100;

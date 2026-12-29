@@ -83,6 +83,12 @@ Where they go:
 
 When two values share a line, the wind shows as its arrow and speed, without "km/h".
 
+## Do not disturb
+
+While do not disturb is on, a small circle with a bar through it appears before the date
+(under the date on Orbital and Orbit). It follows the watch's own setting within a
+minute.
+
 ## Weather
 
 The weather is the watch's own: Garmin Connect on the phone keeps it current, and the
@@ -98,7 +104,7 @@ Atlas updates once a minute and draws no seconds. It runs no background tasks, u
 no sensors or network, and reads only values the watch already keeps. Like Garmin's own
 faces, it redraws only what changed: everything but the time is kept as a finished
 image, so a normal minute costs one image copy and two numbers. The landscape, ring,
-date, weather and battery are drawn again only when they change, a few times an hour
+date, weather, battery and do not disturb are drawn again only when they change, a few times an hour
 at most. In the few seconds after a wrist turn, when the watch refreshes every second,
 the face copies one finished image.
 

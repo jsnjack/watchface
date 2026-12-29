@@ -87,6 +87,10 @@ class OrbitalFace extends FaceRenderer {
         }
 
         drawColumn(dc, data, timeBottom(), dark, ink, soft);
+        // Under the date: beside the widest weekday the glyph would touch the battery ring.
+        if (data.doNotDisturb) {
+            Draw.dndGlyph(dc, Gen.OR_COL_RIGHT - Draw.DND_SIZE, Gen.OR_DND_Y, Draw.DND_SIZE, ink, paper(dark));
+        }
 
         // The weather details share the line opposite that slot. The feels-like temperature has the
         // slot, so the line shows it only when the low battery takes the slot instead.

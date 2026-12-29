@@ -19,6 +19,9 @@ module Draw {
     const ARROW_GAP = 3;
     //! Space between two weather details on one line, in spaces of the line's font.
     const DETAIL_GAP = 2;
+    //! Width and height of the do not disturb glyph, and its distance from text beside it (px).
+    const DND_SIZE = 13;
+    const DND_GAP = 5;
     //! Wind arrow outline as (along, across) fractions of its length; the tip is at along = 0.5.
     const ARROW_SHAPE = [[0.5, 0.0], [0.0, 0.42], [0.0, 0.14], [-0.5, 0.14], [-0.5, -0.14], [0.0, -0.14],
                          [0.0, -0.42]];
@@ -297,6 +300,20 @@ module Draw {
         }
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         text(dc, x, capY, font, top, str, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    //! Do not disturb glyph: a disc of ink with a bar of bg, DND_SIZE px wide with its left edge
+    //! at x, centred on text whose caps start at capY and are cap px high. Not a crescent, which
+    //! would read as the clear-night weather icon.
+    function dndGlyph(dc as Dc, x as Number, capY as Number, cap as Number, ink as Number, bg as Number) as Void {
+        var r = DND_SIZE / 2;
+        var cy = capY + (cap - DND_SIZE) / 2 + r;
+        dc.setAntiAlias(true);
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x + r, cy, r);
+        dc.setAntiAlias(false);
+        dc.setColor(bg, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x + 3, cy - 1, DND_SIZE - 6, 3);
     }
 
     //! Small horizontal battery: outline, nub and a fill proportional to pct. (x, y) = body top-left.

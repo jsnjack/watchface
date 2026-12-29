@@ -6,8 +6,8 @@ enum {
     FEED_UNCHANGED = 0,
     //! A new minute: the time must be drawn again.
     FEED_TIME = 1,
-    //! A new minute and new data besides (date, weather, battery or day phase): the date,
-    //! weather and battery must be drawn again too.
+    //! A new minute and new data besides (date, weather, battery, do not disturb or day phase):
+    //! the information layer must be drawn again too.
     FEED_DATA = 2,
     //! New settings (demo scenarios only): the face must be rebuilt.
     FEED_SETTINGS = 3
