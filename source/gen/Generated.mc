@@ -18,6 +18,7 @@ module Gen {
     const OR_DIVIDER_X = 99;
     const OR_COL_RIGHT = 90;
     const OR_COL_TOP = 72;
+    const OR_DND_Y = 120;
     const OR_BATTERY_Y = 24;
     const OR_CELLS_BATTERY_Y = 226;
     const OR_DETAIL_Y = 212;
